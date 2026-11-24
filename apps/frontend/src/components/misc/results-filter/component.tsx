@@ -1,4 +1,5 @@
 import SearchIcon from "lucide-solid/icons/search";
+import { untrack } from "solid-js";
 import { Button } from "~/components/ui/button";
 import MultiSelect from "~/components/ui/multi-select";
 import { Select } from "~/components/ui/select";
@@ -6,7 +7,6 @@ import { OrdinalSuffix } from "~/components/utils";
 import { useDebouncedState } from "~/hooks/use-debounce";
 import { useMeta } from "~/hooks/use-meta";
 import { type FilterControls, SortBy, SortDirection } from "./types";
-import { untrack } from "solid-js";
 
 export interface ResultsFilterProps {
 	hook: FilterControls;

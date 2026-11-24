@@ -9,6 +9,7 @@ import {
 	invalidRequestResponseData,
 	okResponseData,
 } from "~/utils/http";
+import { formatSearchQuery } from "../utils/search-query";
 
 export async function listResultsHandler(
 	query: ResultQuery,
@@ -56,13 +57,14 @@ export async function listResultsHandler(
 				: qb.where("result.session", "in", query.session);
 	}
 	if (query.q) {
-		const searchPattern = `%${query.q}%`;
-		qb = qb.where((eb) =>
-			eb.or([
-				eb("result.name", "ilike", searchPattern),
-				eb("result.roll", "like", searchPattern),
-			]),
-		);
+		const formatted = formatSearchQuery(query.q);
+		const searchPattern = `%${formatted.q}%`;
+
+		if (formatted.isRoll) {
+			qb = qb.where("result.roll", "like", searchPattern);
+		} else {
+			qb = qb.where("result.name", "like", searchPattern);
+		}
 	}
 
 	let total: number | undefined;
