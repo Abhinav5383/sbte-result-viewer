@@ -113,6 +113,7 @@ export function ResultsFilter(props: ResultsFilterProps) {
 						size="icon-sm"
 						onClick={debouncedSearch.flush}
 						class="grid place-content-center absolute rounded aspect-square inset-y-1 inset-e-1"
+                        title="Search"
 					>
 						<SearchIcon />
 					</Button>
