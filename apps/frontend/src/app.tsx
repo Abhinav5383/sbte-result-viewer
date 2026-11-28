@@ -1,4 +1,4 @@
-import { HashRouter, Route } from "@solidjs/router";
+import { Route, Router } from "@solidjs/router";
 import NotFoundPage from "./pages/404";
 import AboutPage from "./pages/about/page";
 import RootLayout from "./pages/layout";
@@ -11,7 +11,7 @@ import "./app.css";
 
 export default function App() {
 	return (
-		<HashRouter>
+		<Router base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
 			{/* @ts-expect-error router component typing */}
 			<Route path="/" component={RootLayout}>
 				<Route path="/" component={HomePage} />
@@ -24,6 +24,6 @@ export default function App() {
 
 				<Route path="*" component={NotFoundPage} />
 			</Route>
-		</HashRouter>
+		</Router>
 	);
 }

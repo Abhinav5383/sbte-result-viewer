@@ -1,11 +1,8 @@
 import { useLocation } from "@solidjs/router";
-import { createEffect, type JSX, Show } from "solid-js";
+import { type JSX, Show } from "solid-js";
 import Navbar from "~/components/navbar";
 import BouncingDotsLoader from "~/components/ui/loaders/bouncing-dots";
 import { useMeta } from "~/hooks/use-meta";
-
-const oldHosts = ["abhinav5383.github.io"];
-const currHost = "https://sbte-results.kabhinav.dev";
 
 export default function RootLayout(props: { children: JSX.Element }) {
 	const loc = useLocation();
@@ -13,23 +10,6 @@ export default function RootLayout(props: { children: JSX.Element }) {
 
 	const hadInitialQuery = loc.search.length > 0 || window.location.search.length > 0;
 	const shouldWaitForMeta = () => hadInitialQuery && meta.loading() && !meta.error();
-
-	createEffect(() => {
-		let query = "";
-		for (const [key, val] of Object.entries(loc.query)) {
-			query += `${key}=${val}&`;
-		}
-		if (query) query = query.slice(0, -1);
-
-		let url = `${currHost}/#${loc.pathname}`;
-		if (query) url += `?${query}`;
-		if (loc.hash) url += loc.hash;
-
-		if (oldHosts.includes(window.location.hostname)) {
-			window.location.href = url;
-			console.log("Redirecting to: ", url);
-		}
-	});
 
 	return (
 		<div class="min-h-screen min-h-lvh grid grid-cols-1 grid-rows-[auto_1fr_auto]">
