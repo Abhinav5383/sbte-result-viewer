@@ -118,7 +118,6 @@ export default function VirtualList<T>(props: ResultTableContentsProps<T>) {
 		handleScroll();
 	});
 
-	// Return raw items directly — NO object wrappers so Solid preserves DOM nodes on scroll
 	const visibleItems = createMemo(() => {
 		const items: T[] = [];
 		const start = visibleIndices().start;

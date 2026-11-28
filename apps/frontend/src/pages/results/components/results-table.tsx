@@ -5,6 +5,7 @@ import ArrowUpWideNarrow from "lucide-solid/icons/arrow-up-wide-narrow";
 import { type Accessor, For, Show } from "solid-js";
 import { ChevronRightIcon } from "~/components/icons/chevron-right";
 import { BranchBadge, PercentageBadge } from "~/components/misc/badges";
+import { ListLoadingRow } from "~/components/misc/list-loading-row";
 import { SortBy, SortDirection } from "~/components/misc/results-filter/types";
 import { ScrollToTopButton } from "~/components/misc/scroll-to-top";
 import VirtualList from "~/components/misc/virtual-list";
@@ -191,6 +192,7 @@ export function ResultsListTable(props: ResultsListTableProps) {
 							onSelect={setSelectedRoll}
 							showCollege={props.showCollegeColumn !== false}
 							loadMore={props.loadMore}
+							loadingMore={props.loadingMore}
 						/>
 					</div>
 				</Show>
@@ -261,6 +263,7 @@ interface ResultTableContentsProps {
 	onSelect: (roll: string) => void;
 	showCollege: boolean;
 	loadMore: () => void;
+	loadingMore: boolean;
 }
 
 const DEFAULT_ROW_HEIGHT = 52;
@@ -283,6 +286,8 @@ function ResultTableContents(props: ResultTableContentsProps) {
 					/>
 				)}
 			/>
+
+			<ListLoadingRow loading={props.loadingMore} />
 
 			<ScrollToTopButton />
 		</>

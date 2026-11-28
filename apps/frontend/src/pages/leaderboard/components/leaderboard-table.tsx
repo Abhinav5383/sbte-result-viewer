@@ -3,6 +3,7 @@ import { useSearchParams } from "@solidjs/router";
 import { type Accessor, For, Show } from "solid-js";
 import { ChevronRightIcon } from "~/components/icons/chevron-right";
 import { BranchBadge, PercentageBadge } from "~/components/misc/badges";
+import { ListLoadingRow } from "~/components/misc/list-loading-row";
 import { SortBy, type SortDirection } from "~/components/misc/results-filter/types";
 import { ScrollToTopButton } from "~/components/misc/scroll-to-top";
 import VirtualList from "~/components/misc/virtual-list";
@@ -226,6 +227,7 @@ export function LeaderboardTable(props: LeaderboardTableProps) {
 								onSelect={setSelectedStudentId}
 								showCollege={props.showCollegeColumn !== false}
 								loadMore={props.loadMore}
+								loadingMore={props.loadingMore}
 								selectedSemester={props.selectedSemester}
 							/>
 						</div>
@@ -243,6 +245,7 @@ interface LeaderboardTableContentsProps {
 	onSelect: (studentId: string) => void;
 	showCollege: boolean;
 	loadMore: () => void;
+	loadingMore: boolean;
 	selectedSemester?: number;
 }
 
@@ -267,6 +270,8 @@ function LeaderboardTableContents(props: LeaderboardTableContentsProps) {
 					/>
 				)}
 			/>
+
+			<ListLoadingRow loading={props.loadingMore} />
 
 			<ScrollToTopButton />
 		</>
