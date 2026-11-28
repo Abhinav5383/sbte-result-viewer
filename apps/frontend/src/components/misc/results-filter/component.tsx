@@ -17,11 +17,11 @@ export interface ResultsFilterProps {
 
 export function ResultsFilter(props: ResultsFilterProps) {
 	const meta = useMeta();
-	const res = props.hook;
+	const filters = props.hook;
 
 	const collegeOptions = () => {
-		const selectedBranches = new Set(res.branch());
-		const selectedColleges = new Set(untrack(res.college));
+		const selectedBranches = new Set(filters.branch());
+		const selectedColleges = new Set(untrack(filters.college));
 
 		return meta
 			.colleges()
@@ -39,8 +39,8 @@ export function ResultsFilter(props: ResultsFilterProps) {
 	};
 
 	const branchOptions = () => {
-		const selectedColleges = new Set(res.college());
-		const selectedBranches = new Set(untrack(res.branch));
+		const selectedColleges = new Set(filters.college());
+		const selectedBranches = new Set(untrack(filters.branch));
 
 		const available = new Set<number>();
 		for (const c of meta.colleges()) {
@@ -63,25 +63,42 @@ export function ResultsFilter(props: ResultsFilterProps) {
 			}));
 	};
 
-	const semesterOptions = () =>
-		meta.semesters().map((sem) => ({
-			value: sem.toString(),
-			label: `${sem}${OrdinalSuffix(sem.toString())} Semester`,
+	const sessionOptions = () =>
+		meta.sessions().map((s) => ({
+			value: s,
+			label: s.length === 2 ? `20${s}` : s,
 		}));
 
-	const sessionOptions = () =>
-		meta
-			.sessions()
-			.slice()
-			.sort((a, b) => b.localeCompare(a))
-			.map((s) => ({
-				value: s,
-				label: s.length === 2 ? `20${s}` : s,
+	const semesterOptions = () => {
+		const selectedSessions = new Set(filters.session());
+
+		let visibleSems: number[];
+		if (selectedSessions.size === 0) {
+			visibleSems = [...meta.semesters()];
+		} else {
+			const items = new Set<number>();
+			for (const [session, sems] of Object.entries(meta.session_semesters())) {
+				if (!selectedSessions.has(session)) continue;
+				for (const s of sems) items.add(s);
+			}
+
+			// always show already selected items
+			for (const sem of untrack(filters.semester)) items.add(sem);
+
+			visibleSems = [...items];
+		}
+
+		return visibleSems
+			.sort((a, b) => a - b)
+			.map((sem) => ({
+				value: sem.toString(),
+				label: `${sem}${OrdinalSuffix(sem.toString())} Semester`,
 			}));
+	};
 
 	const debouncedSearch = useDebouncedState(
-		() => res.query(),
-		(val) => res.setQuery(val),
+		() => filters.query(),
+		(val) => filters.setQuery(val),
 		{ delay: 2000 },
 	);
 
@@ -113,7 +130,7 @@ export function ResultsFilter(props: ResultsFilterProps) {
 						size="icon-sm"
 						onClick={debouncedSearch.flush}
 						class="grid place-content-center absolute rounded aspect-square inset-y-1 inset-e-1"
-                        title="Search"
+						title="Search"
 					>
 						<SearchIcon />
 					</Button>
@@ -124,8 +141,8 @@ export function ResultsFilter(props: ResultsFilterProps) {
 				<label for="college-filter">College</label>
 				<MultiSelect
 					id="college-filter"
-					selected={res.collegeNames()}
-					onChange={res.setCollege}
+					selected={filters.collegeNames()}
+					onChange={filters.setCollege}
 					options={collegeOptions()}
 					placeholder="All Colleges"
 					immediate={false}
@@ -136,8 +153,8 @@ export function ResultsFilter(props: ResultsFilterProps) {
 				<label for="branch-filter">Branch</label>
 				<MultiSelect
 					id="branch-filter"
-					selected={res.branchNames()}
-					onChange={res.setBranch}
+					selected={filters.branchNames()}
+					onChange={filters.setBranch}
 					options={branchOptions()}
 					placeholder="All Branches"
 					immediate={false}
@@ -148,8 +165,8 @@ export function ResultsFilter(props: ResultsFilterProps) {
 				<label for="session-filter">Admission year</label>
 				<MultiSelect
 					id="session-filter"
-					selected={res.session()}
-					onChange={res.setSession}
+					selected={filters.session()}
+					onChange={filters.setSession}
 					options={sessionOptions()}
 					placeholder="All Sessions"
 					immediate={false}
@@ -160,9 +177,9 @@ export function ResultsFilter(props: ResultsFilterProps) {
 				<label for="semester-filter">Semester</label>
 				<MultiSelect
 					id="semester-filter"
-					selected={res.semester().map((s) => s.toString())}
+					selected={filters.semester().map((s) => s.toString())}
 					onChange={(list) =>
-						res.setSemester(
+						filters.setSemester(
 							list.map((v) => Number.parseInt(v, 10)).filter((n) => !Number.isNaN(n)),
 						)
 					}
@@ -177,8 +194,8 @@ export function ResultsFilter(props: ResultsFilterProps) {
 				<div class="grid gap-y-3 grid-cols-1 @min-mobile:grid-cols-[3fr_max-content]">
 					<Select
 						id="mb-sort"
-						value={res.sortBy()}
-						onChange={(v) => res.setSortFilter(v as SortBy, res.sortOrder())}
+						value={filters.sortBy()}
+						onChange={(v) => filters.setSortFilter(v as SortBy, filters.sortOrder())}
 						options={
 							props.sortOptions ?? [
 								{ value: SortBy.MARKS, label: "Marks" },
@@ -192,8 +209,10 @@ export function ResultsFilter(props: ResultsFilterProps) {
 
 					<Select
 						id="mb-order"
-						value={res.sortOrder()}
-						onChange={(v) => res.setSortFilter(res.sortBy(), v as SortDirection)}
+						value={filters.sortOrder()}
+						onChange={(v) =>
+							filters.setSortFilter(filters.sortBy(), v as SortDirection)
+						}
 						options={[
 							{ value: SortDirection.DESC, label: "Descending" },
 							{ value: SortDirection.ASC, label: "Ascending" },

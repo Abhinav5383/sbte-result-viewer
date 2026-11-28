@@ -113,8 +113,7 @@ export type BranchMeta = {
 export type MetaData = {
 	colleges: CollegeMeta[];
 	branches: BranchMeta[];
-	semesters: number[];
-	sessions: string[];
+	session_semesters: Record<string, number[]>;
 	total_results?: number;
 	total_students?: number;
 	data_version: number;

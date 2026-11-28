@@ -2,15 +2,13 @@ import type { CollegeBranchMeta, CollegeType, MetaData } from "@app/shared/dto";
 import { db } from "~/db/index";
 import { type ApiSuccess, okResponseData } from "~/utils/http";
 
-const STATIC_SEMESTERS = [1, 2, 3, 4, 5, 6];
-
 export async function getMetaHandler(dataVersion: number): Promise<ApiSuccess<MetaData>> {
 	const [
 		collegeRows,
 		collegeBranchRows,
 		branchRows,
 		pairRows,
-		sessionRows,
+		sessionSemRows,
 		countRow,
 		studentCountRow,
 	] = await Promise.all([
@@ -19,14 +17,24 @@ export async function getMetaHandler(dataVersion: number): Promise<ApiSuccess<Me
 			.select(["code", "short_name", "full_name", "type"])
 			.orderBy("short_name", "asc")
 			.execute(),
+
 		db
 			.selectFrom("college_branch")
 			.select(["college_code", "branch_code", "seats", "extra_seats"])
 			.orderBy("branch_code", "asc")
 			.execute(),
+
 		db.selectFrom("branch").select(["code", "name"]).orderBy("name", "asc").execute(),
 		db.selectFrom("result").select(["college_code", "branch_code"]).distinct().execute(),
-		db.selectFrom("result").select("session").distinct().orderBy("session", "desc").execute(),
+
+		db
+			.selectFrom("result")
+			.select(["session", "semester"])
+			.distinct()
+			.orderBy("session", "desc")
+			.orderBy("semester", "asc")
+			.execute(),
+
 		db.selectFrom("result").select(db.fn.countAll().as("count")).executeTakeFirst(),
 		db.selectFrom("student").select(db.fn.countAll().as("count")).executeTakeFirst(),
 	]);
@@ -57,11 +65,16 @@ export async function getMetaHandler(dataVersion: number): Promise<ApiSuccess<Me
 			};
 		});
 
+	const sessionSemesterMap: Record<string, number[]> = {};
+	for (const item of sessionSemRows) {
+		sessionSemesterMap[item.session] ??= [];
+		sessionSemesterMap[item.session].push(item.semester);
+	}
+
 	return okResponseData({
 		colleges,
 		branches,
-		semesters: STATIC_SEMESTERS,
-		sessions: sessionRows.map((r) => r.session),
+		session_semesters: sessionSemesterMap,
 		total_results: Number(countRow?.count ?? 0),
 		total_students: Number(studentCountRow?.count ?? 0),
 		data_version: dataVersion,

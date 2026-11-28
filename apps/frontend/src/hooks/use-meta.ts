@@ -31,6 +31,18 @@ export function useMeta() {
 	const colleges = createMemo(() => sortColleges(data()?.colleges ?? []));
 	const branches = createMemo(() => sortBranches(data()?.branches ?? [], data()?.colleges ?? []));
 
+	const session_semesters = () => data()?.session_semesters ?? {};
+
+	const sessions = createMemo(() => {
+		return Object.keys(session_semesters()).sort((a, b) => b.localeCompare(a));
+	});
+
+	const semesters = createMemo(() => {
+		const sems = new Set<number>(Object.values(session_semesters()).flat());
+		return [...sems].sort((a, b) => a - b);
+	});
+
+	// -------------- Helper Functions -------------------------
 	function getCollege(code: number): CollegeMeta | undefined {
 		return collegeMap().get(code);
 	}
@@ -100,8 +112,10 @@ export function useMeta() {
 		refetch,
 		colleges,
 		branches,
-		semesters: () => data()?.semesters ?? [1, 2, 3, 4, 5, 6],
-		sessions: () => data()?.sessions ?? [],
+		sessions,
+		semesters,
+		session_semesters,
+
 		totalResults: () => data()?.total_results ?? 0,
 		totalStudents: () => data()?.total_students ?? 0,
 		dataVersion: () => data()?.data_version ?? 0,
