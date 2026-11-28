@@ -1,3 +1,4 @@
+import { API_REVISION, API_REVISION_HEADER } from "@app/shared/consts";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { resultsRouter } from "~/routes/results/router";
@@ -6,7 +7,12 @@ import { notFoundResponse, serverErrorResponse } from "~/utils/http";
 
 const app = new Hono();
 
-app.use(cors({ origin: env.CORS_ORIGIN }));
+app.use(cors({ origin: env.CORS_ORIGIN, exposeHeaders: [API_REVISION_HEADER] }));
+
+app.use(async (c, next) => {
+	await next();
+	c.header(API_REVISION_HEADER, String(API_REVISION));
+});
 
 app.get("/", (c) => {
 	c.header("Cache-Control", "public, max-age=86400");

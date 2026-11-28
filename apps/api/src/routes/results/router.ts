@@ -1,3 +1,4 @@
+import { API_REVISION } from "@app/shared/consts";
 import {
 	ExportQuerySchema,
 	LeaderboardQuerySchema,
@@ -20,7 +21,7 @@ export const resultsRouter = new Hono();
 
 resultsRouter.get("/meta", async (c) => {
 	const dataVersion = await getDataVersion();
-	const etag = `"meta-v${dataVersion}"`;
+	const etag = `"meta-v${dataVersion}-r${API_REVISION}"`;
 
 	if (c.req.header("if-none-match") === etag) {
 		return c.body(null, 304);

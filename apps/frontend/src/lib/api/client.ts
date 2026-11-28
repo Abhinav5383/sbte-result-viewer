@@ -1,3 +1,4 @@
+import { API_REVISION, API_REVISION_HEADER } from "@app/shared/consts";
 import type { ApiResponse } from "@app/shared/dto";
 
 const API_BASE = import.meta.env.VITE_API_URL
@@ -46,6 +47,7 @@ export async function request<T>(
 		query?: QueryParams;
 		signal?: AbortSignal;
 		headers?: Record<string, string>;
+		noCache?: boolean;
 	},
 ): Promise<T> {
 	const url = new URL(
@@ -54,6 +56,9 @@ export async function request<T>(
 	);
 
 	appendSortedSearchParams(url.searchParams, options?.query);
+	if (options?.noCache) {
+		url.searchParams.set("_v", String(API_REVISION));
+	}
 
 	const res = await fetch(url.toString(), {
 		headers: {
@@ -61,7 +66,15 @@ export async function request<T>(
 			...options?.headers,
 		},
 		signal: options?.signal,
+		cache: options?.noCache ? "no-cache" : undefined,
 	});
+
+	if (res.headers.get(API_REVISION_HEADER) !== String(API_REVISION)) {
+		if (!options?.noCache) {
+			return request<T>(endpoint, { ...options, noCache: true });
+		}
+		console.warn(`API revision mismatch: ${endpoint}`);
+	}
 
 	if (res.status === 304) {
 		return null as unknown as T;

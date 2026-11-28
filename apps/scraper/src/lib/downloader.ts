@@ -1,4 +1,4 @@
-import { apiUrl } from "@app/shared/consts";
+import { resultDownloadUrl } from "@app/shared/consts";
 import type { ParsedResult } from "@app/shared/types";
 import type { ScrapeTarget } from "~/config/utils";
 import { db } from "~/db/index";
@@ -112,7 +112,7 @@ async function fetchAndParse(roll: string): Promise<ParsedResult | null> {
 }
 
 async function fetchResultPdf(roll: string, attempt = 0): Promise<ArrayBuffer | null> {
-	const res = await fetch(apiUrl(roll), {
+	const res = await fetch(resultDownloadUrl(roll), {
 		headers: {
 			referer: "https://sbteonline.bihar.gov.in/login",
 			origin: "https://sbteonline.bihar.gov.in",
