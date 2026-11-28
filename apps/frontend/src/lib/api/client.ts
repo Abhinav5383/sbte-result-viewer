@@ -15,6 +15,61 @@ export class ApiError extends Error {
 	}
 }
 
+export async function request<T>(
+	endpoint: string,
+	options?: {
+		query?: QueryParams;
+		signal?: AbortSignal;
+		headers?: Record<string, string>;
+		noCache?: boolean;
+	},
+): Promise<T> {
+	const url = new URL(
+		`${API_BASE}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`,
+		window.location.origin,
+	);
+
+	appendSortedSearchParams(url.searchParams, options?.query);
+	url.searchParams.set("_v", String(API_REVISION));
+
+	const res = await fetch(url.toString(), {
+		headers: {
+			Accept: "application/json",
+			...options?.headers,
+		},
+		signal: options?.signal,
+		cache: options?.noCache ? "no-cache" : undefined,
+	});
+
+	const resApiRev = res.headers.get(API_REVISION_HEADER);
+	if (resApiRev !== String(API_REVISION)) {
+		if (options?.noCache === undefined) {
+			return request<T>(endpoint, { ...options, noCache: true });
+		}
+
+		console.warn(
+			`API revision mismatch: ${endpoint} (Expected: ${API_REVISION} Received: ${resApiRev})`,
+		);
+	}
+
+	if (res.status === 304) {
+		return null as unknown as T;
+	}
+
+	let json: ApiResponse<T>;
+	try {
+		json = await res.json();
+	} catch {
+		throw new ApiError(`Invalid response from server (${res.status})`, res.status);
+	}
+
+	if (!json.success) {
+		throw new ApiError(json.error || "Unknown server error", res.status);
+	}
+
+	return json.data;
+}
+
 export type QueryParams = Record<
 	string,
 	string | number | boolean | (string | number)[] | undefined | null
@@ -39,59 +94,6 @@ function appendSortedSearchParams(searchParams: URLSearchParams, query?: QueryPa
 	}
 
 	searchParams.sort();
-}
-
-export async function request<T>(
-	endpoint: string,
-	options?: {
-		query?: QueryParams;
-		signal?: AbortSignal;
-		headers?: Record<string, string>;
-		noCache?: boolean;
-	},
-): Promise<T> {
-	const url = new URL(
-		`${API_BASE}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`,
-		window.location.origin,
-	);
-
-	appendSortedSearchParams(url.searchParams, options?.query);
-	if (options?.noCache) {
-		url.searchParams.set("_v", String(API_REVISION));
-	}
-
-	const res = await fetch(url.toString(), {
-		headers: {
-			Accept: "application/json",
-			...options?.headers,
-		},
-		signal: options?.signal,
-		cache: options?.noCache ? "no-cache" : undefined,
-	});
-
-	if (res.headers.get(API_REVISION_HEADER) !== String(API_REVISION)) {
-		if (!options?.noCache) {
-			return request<T>(endpoint, { ...options, noCache: true });
-		}
-		console.warn(`API revision mismatch: ${endpoint}`);
-	}
-
-	if (res.status === 304) {
-		return null as unknown as T;
-	}
-
-	let json: ApiResponse<T>;
-	try {
-		json = await res.json();
-	} catch {
-		throw new ApiError(`Invalid response from server (${res.status})`, res.status);
-	}
-
-	if (!json.success) {
-		throw new ApiError(json.error || "Unknown server error", res.status);
-	}
-
-	return json.data;
 }
 
 export function buildApiUrl(endpoint: string, query?: QueryParams): string {
