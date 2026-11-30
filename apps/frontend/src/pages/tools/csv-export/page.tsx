@@ -5,7 +5,7 @@ import type { ResultRow } from "@app/shared/dto";
 import { ExportField } from "@app/shared/schemas";
 import { useSearchParams } from "@solidjs/router";
 import FileSpreadsheetIcon from "lucide-solid/icons/file-spreadsheet";
-import Trash2Icon from "lucide-solid/icons/trash-2";
+import TrashIcon from "lucide-solid/icons/trash";
 import { For, onMount, Show } from "solid-js";
 import { ResultsFilter } from "~/components/misc/results-filter/component";
 import { useFilterControls } from "~/components/misc/results-filter/hook";
@@ -189,7 +189,7 @@ export default function CsvExportPage() {
 							size="sm"
 							onClick={() => setSelectedFields([])}
 						>
-							<Trash2Icon />
+							<TrashIcon />
 							Clear All
 						</Button>
 					</div>
@@ -274,7 +274,7 @@ function PreviewCsv(props: PreviewCsvProps) {
 												onClick={() => removeField(fieldDef.key)}
 												class="text-zinc-300 dark:text-dim-fg/70"
 											>
-												<Trash2Icon />
+												<TrashIcon />
 											</Button>
 										</div>
 									);
