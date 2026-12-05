@@ -21,7 +21,8 @@ export interface SelectOption {
 
 export function Select(props: SelectProps) {
 	const supportsFancySelect = () => CSS.supports("appearance", "base-select");
-	const defaultClass = "no-focus-ring border-border focus-within:border-accent-bg";
+	const defaultClass =
+		"no-focus-ring border-border hover:border-accent-bg focus-within:border-accent-bg";
 
 	return (
 		<Show

@@ -1,5 +1,9 @@
-import { untrack } from "solid-js";
-import { SearchIcon } from "~/components/icons/lucide";
+import { Show, untrack } from "solid-js";
+import {
+	ArrowDownWideNarrowIcon,
+	ArrowUpWideNarrowIcon,
+	SearchIcon,
+} from "~/components/icons/lucide";
 import { Button } from "~/components/ui/button";
 import MultiSelect from "~/components/ui/multi-select";
 import { Select } from "~/components/ui/select";
@@ -191,7 +195,7 @@ export function ResultsFilter(props: ResultsFilterProps) {
 
 			<div class={props.alwaysShowSort ? "" : "@min-desktop:hidden"}>
 				<label for="mb-sort">Sort By</label>
-				<div class="grid gap-y-3 grid-cols-1 @min-mobile:grid-cols-[3fr_max-content]">
+				<div class="grid grid-cols-[1fr_auto]">
 					<Select
 						id="mb-sort"
 						value={filters.sortBy()}
@@ -204,23 +208,47 @@ export function ResultsFilter(props: ResultsFilterProps) {
 								{ value: SortBy.ROLL, label: "Roll" },
 							]
 						}
-						class="@min-mobile:rounded-e-none"
+						class="rounded-e-none"
 					/>
 
-					<Select
-						id="mb-order"
-						value={filters.sortOrder()}
-						onChange={(v) =>
-							filters.setSortFilter(filters.sortBy(), v as SortDirection)
+					<SortOrderToggle
+						order={filters.sortOrder()}
+						onToggle={() =>
+							filters.setSortFilter(
+								filters.sortBy(),
+								filters.sortOrder() === SortDirection.DESC
+									? SortDirection.ASC
+									: SortDirection.DESC,
+							)
 						}
-						options={[
-							{ value: SortDirection.DESC, label: "Descending" },
-							{ value: SortDirection.ASC, label: "Ascending" },
-						]}
-						class="@min-mobile:rounded-s-none @min-mobile:border-s-0"
 					/>
 				</div>
 			</div>
 		</>
+	);
+}
+
+function SortOrderToggle(props: { order: SortDirection; onToggle: () => void }) {
+	const label = () =>
+		props.order === SortDirection.DESC
+			? "Descending, switch to ascending"
+			: "Ascending, switch to descending";
+
+	return (
+		<Button
+			variant="secondary"
+			size="icon"
+			onClick={props.onToggle}
+			title={label()}
+			aria-label={label()}
+			class="rounded-s-none border-[0.13rem] border-s-0 border-border bg-control hover:bg-control hover:border-accent-bg"
+		>
+			<Show
+				when={props.order === SortDirection.DESC}
+				fallback={<ArrowUpWideNarrowIcon class="text-accent-fg" />}
+			>
+				<ArrowDownWideNarrowIcon class="text-accent-fg" />
+			</Show>
+		</Button>
 	);
 }
