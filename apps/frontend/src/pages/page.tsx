@@ -1,6 +1,7 @@
 import { Show } from "solid-js";
 import { Link } from "~/components/ui/link";
 import { useMeta } from "~/hooks/use-meta";
+import { paths } from "~/routes";
 import { ResultListPage } from "./results/page";
 
 export default function HomePage() {
@@ -35,14 +36,14 @@ function HeroSection(props: { total: number; loading: boolean; error?: string })
 					<p class="max-w-[48ch] text-normal-fg text-base @min-mobile:text-lg">
 						Instantly search, filter, check the{" "}
 						<Link
-							href="/leaderboard"
+							href={paths.leaderboard()}
 							class="text-accent-fg-dark dark:text-accent-fg-light"
 						>
 							leaderboard
 						</Link>
 						, and{" "}
 						<Link
-							href="/tools/csv-export"
+							href={paths.tools["csv-export"]()}
 							class="text-accent-fg-dark dark:text-accent-fg-light"
 						>
 							export

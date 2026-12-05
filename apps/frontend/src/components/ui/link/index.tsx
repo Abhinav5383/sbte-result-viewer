@@ -11,8 +11,10 @@ export function Link(props: LinkProps) {
 	return <a {...rest} href={withBase(props.href)} />;
 }
 
-function withBase(href: string) {
-	return href.startsWith("/") ? BASE_PATH + href : href;
-}
-
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
+function withBase(href: string) {
+	if (href.startsWith("//")) return href;
+	if (href.startsWith(BASE_PATH)) return href;
+
+	return BASE_PATH + href;
+}

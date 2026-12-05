@@ -1,6 +1,7 @@
 import { For } from "solid-js";
 import { ChevronRightIcon } from "~/components/icons/chevron-right";
 import { Link } from "~/components/ui/link";
+import { paths } from "~/routes";
 
 import "./styles.css";
 
@@ -8,12 +9,12 @@ export function ToolsPage() {
 	const tools = [
 		{
 			name: "Leaderboard",
-			path: "/leaderboard",
+			path: paths.leaderboard(),
 			desc: "Explore top-ranked students across colleges and semesters with averaged marks and SGPA.",
 		},
 		{
 			name: "CSV Export",
-			path: "/tools/csv-export",
+			path: paths.tools["csv-export"](),
 			desc: "Export results to CSV format for further analysis or record-keeping.",
 		},
 	];

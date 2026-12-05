@@ -1,6 +1,7 @@
 import GithubIcon from "~/components/icons/github";
 import { ThemeToggle } from "~/components/misc/theme-toggle";
 import { Link } from "~/components/ui/link";
+import { paths } from "~/routes";
 
 import "./styles.css";
 
@@ -13,19 +14,19 @@ export default function Navbar() {
 				</Link>
 
 				<div class="links flex flex-wrap justify-center items-center">
-					<Link href="/" class="nav-target nav-home">
+					<Link href={paths()} class="nav-target nav-home">
 						Results
 					</Link>
 
-					<Link href="/leaderboard" class="nav-target">
+					<Link href={paths.leaderboard()} class="nav-target">
 						Leaderboard
 					</Link>
 
-					<Link href="/about" class="nav-target">
+					<Link href={paths.about()} class="nav-target">
 						About
 					</Link>
 
-					<Link href="/tools" class="nav-target">
+					<Link href={paths.tools()} class="nav-target">
 						Tools
 					</Link>
 

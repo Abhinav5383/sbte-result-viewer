@@ -42,3 +42,4 @@ const Router = createRouter({
 });
 
 export default Router;
+export const { paths } = Router;
