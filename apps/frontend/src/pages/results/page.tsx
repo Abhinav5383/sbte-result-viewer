@@ -1,3 +1,4 @@
+import { CollapsibleFilters } from "~/components/misc/results-filter/collapsible";
 import { ResultsFilter } from "~/components/misc/results-filter/component";
 import { useFilterControls } from "~/components/misc/results-filter/hook";
 import { SortBy, SortDirection } from "~/components/misc/results-filter/types";
@@ -10,9 +11,9 @@ export function ResultListPage() {
 
 	return (
 		<div id="results" class="@container">
-			<div class="grid grid-cols-1 @min-desktop:grid-cols-[4fr_3fr_2fr_2fr_2fr] gap-x-2.5 gap-y-4 py-4 px-6">
+			<CollapsibleFilters class="grid grid-cols-1 @min-desktop:grid-cols-[4fr_3fr_2fr_2fr_2fr] gap-x-2.5 gap-y-4 py-4 px-6">
 				<ResultsFilter hook={filters} />
-			</div>
+			</CollapsibleFilters>
 
 			<ResultsListTable
 				results={resultsHook.results()}

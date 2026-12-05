@@ -6,6 +6,7 @@ import { ExportField } from "@app/shared/schemas";
 import { useSearchParams } from "@solidjs/router";
 import { For, onSettled, Show } from "solid-js";
 import { FileSpreadsheetIcon, TrashIcon } from "~/components/icons/lucide";
+import { CollapsibleFilters } from "~/components/misc/results-filter/collapsible";
 import { ResultsFilter } from "~/components/misc/results-filter/component";
 import { useFilterControls } from "~/components/misc/results-filter/hook";
 import { SortBy, SortDirection } from "~/components/misc/results-filter/types";
@@ -144,9 +145,9 @@ export default function CsvExportPage() {
 			</div>
 
 			<div id="results" class="grid">
-				<div class="grid grid-cols-1 @min-desktop:grid-cols-[4fr_3fr_3fr_3fr_4fr] gap-x-2.5 gap-y-4 py-4 pbe-6 *:first:col-span-full">
+				<CollapsibleFilters class="grid grid-cols-1 @min-desktop:grid-cols-[4fr_3fr_3fr_3fr_4fr] gap-x-2.5 gap-y-4 py-4 pbe-6 *:first:col-span-full">
 					<ResultsFilter hook={filters} alwaysShowSort />
-				</div>
+				</CollapsibleFilters>
 
 				<div class="flex items-center justify-between flex-wrap gap-x-8 gap-y-4 pbs-6">
 					<div class="flex gap-4 items-center">

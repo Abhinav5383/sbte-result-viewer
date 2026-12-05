@@ -1,8 +1,7 @@
-import { resultDownloadUrl } from "@app/shared/consts";
 import type { SubjectDetail } from "@app/shared/dto";
 import { PAPER_NAME, PAPER_TYPE } from "@app/shared/types";
 import { createMemo, createSignal, For, Show } from "solid-js";
-import { ExternalLinkIcon, XIcon } from "~/components/icons/lucide";
+import { XIcon } from "~/components/icons/lucide";
 import { BranchBadge } from "~/components/misc/badges";
 import { Button } from "~/components/ui/button";
 import { Dialog } from "~/components/ui/dialog";
@@ -130,18 +129,7 @@ export function DetailsDialog(props: DetailsDialogProps) {
 									{collegeFullName()}
 								</span>
 
-								<div class="flex flex-wrap items-center gap-x-3">
-									<span class="font-semibold py-1 tabular-nums">{roll()}</span>
-									<a
-										href={resultDownloadUrl(roll())}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="flex items-center font-medium gap-1 text-sm px-2 py-1 rounded-md text-white underline decoration-white/50 hover:text-accent-fg hover:bg-white transition-colors"
-									>
-										View original PDF
-										<ExternalLinkIcon />
-									</a>
-								</div>
+								<span class="font-semibold py-1 tabular-nums">{roll()}</span>
 							</div>
 
 							<div class="grid gap-4 p-4">

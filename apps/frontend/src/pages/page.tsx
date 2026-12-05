@@ -20,7 +20,7 @@ export default function HomePage() {
 
 function HeroSection(props: { total: number; loading: boolean; error?: string }) {
 	return (
-		<section class="@container min-h-[80svb] grid place-items-center px-6 py-12 hero-surface">
+		<section class="@container grid place-items-center px-6 py-24 sm:py-36 hero-surface">
 			<div class="w-full max-w-3xl text-center grid gap-8">
 				<header class="grid place-items-center gap-4">
 					<p class="text-dim-fg text-sm font-semibold tracking-widest uppercase">
