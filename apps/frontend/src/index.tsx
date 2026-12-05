@@ -1,4 +1,4 @@
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import App from "./app";
 import { migrateHashUrl } from "./legacy/migrate-hash-url";
 import { redirectOldHost as redirectToNewHost } from "./legacy/old-host-redirect";

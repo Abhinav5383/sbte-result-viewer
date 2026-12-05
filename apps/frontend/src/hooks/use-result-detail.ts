@@ -11,8 +11,7 @@ export function useResultDetail(roll: Accessor<string | null | undefined>) {
 
 	let abortCtrl: AbortController | null = null;
 
-	async function load() {
-		const currentRoll = roll();
+	async function load(currentRoll: string | null | undefined) {
 		if (!currentRoll) {
 			if (abortCtrl) {
 				abortCtrl.abort();
@@ -63,8 +62,8 @@ export function useResultDetail(roll: Accessor<string | null | undefined>) {
 		}
 	}
 
-	createEffect(() => {
-		load();
+	createEffect(roll, (currRoll) => {
+		load(currRoll);
 	});
 
 	onCleanup(() => {
@@ -77,6 +76,6 @@ export function useResultDetail(roll: Accessor<string | null | undefined>) {
 		data,
 		loading,
 		error,
-		refetch: load,
+		refetch: () => load(roll()),
 	};
 }

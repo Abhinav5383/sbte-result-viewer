@@ -41,7 +41,7 @@ function arrayEquals<T>(a: readonly T[], b: readonly T[]): boolean {
 }
 
 function createArrayMemo<T>(fn: () => T[]) {
-	return createMemo(fn, undefined, { equals: arrayEquals });
+	return createMemo(fn, { equals: arrayEquals });
 }
 
 function parseNumberArrayParam(val: unknown): number[] {

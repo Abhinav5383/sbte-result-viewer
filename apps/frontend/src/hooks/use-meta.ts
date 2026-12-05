@@ -1,14 +1,32 @@
-import type { BranchMeta, CollegeMeta } from "@app/shared/dto";
-import { createMemo, createResource } from "solid-js";
+import type { BranchMeta, CollegeMeta, MetaData } from "@app/shared/dto";
+import { createMemo, createSignal } from "solid-js";
 import { fetchMeta } from "~/lib/api/results";
 import { sortBranches, sortColleges } from "~/lib/meta-order";
 
-const [metaResource, { refetch }] = createResource(() => fetchMeta());
+// Shared across the app, so it lives at module level (no owner).
+// A plain signal-backed fetch keeps `loading`/`error` available without needing a <Loading> boundary.
+const [metaData, setMetaData] = createSignal<MetaData | undefined>(undefined);
+const [metaLoading, setMetaLoading] = createSignal(true);
+const [metaError, setMetaError] = createSignal<unknown>(undefined);
+
+async function refetch() {
+	setMetaLoading(true);
+	setMetaError(undefined);
+	try {
+		setMetaData(await fetchMeta());
+	} catch (err) {
+		setMetaError(err);
+	} finally {
+		setMetaLoading(false);
+	}
+}
+
+refetch();
 
 export function useMeta() {
-	const data = () => metaResource();
-	const loading = () => metaResource.loading;
-	const error = () => metaResource.error;
+	const data = metaData;
+	const loading = metaLoading;
+	const error = metaError;
 
 	const collegeMap = createMemo(() => {
 		const map = new Map<number, CollegeMeta>();

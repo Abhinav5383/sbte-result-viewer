@@ -257,6 +257,7 @@ function LeaderboardTableContents(props: LeaderboardTableContentsProps) {
 			<VirtualList
 				defaultRowHeight={DEFAULT_ROW_HEIGHT}
 				items={props.results}
+				itemKey={(entry) => entry.reg_no}
 				containerProps={{ class: "grid col-span-full grid-cols-subgrid" }}
 				onScrollBottom={props.loadMore}
 				RowComponent={(args) => (
@@ -288,13 +289,20 @@ interface LeaderboardRowProps {
 }
 
 function LeaderboardRowComponent(props: LeaderboardRowProps) {
-	const avgObtained = props.entry.avg_obtained;
-	const avgMax = props.entry.avg_max;
-	const formattedSgpa = (props.entry.avg_sgpa_x100 / 100).toFixed(2);
-	const marksClassName = marksClass(avgObtained, avgMax);
-	const sgpaClassName = sgpaClass(props.entry.avg_sgpa_x100 / 100);
-	const percentObtained = avgMax > 0 ? Math.round((avgObtained / avgMax) * 10000) / 100 : 0;
-	const semester = props.selectedSemester ? props.selectedSemester.toString() : "";
+	const data = () => {
+		const avgObtained = props.entry.avg_obtained;
+		const avgMax = props.entry.avg_max;
+
+		return {
+			avgObtained,
+			avgMax,
+			sgpa: (props.entry.avg_sgpa_x100 / 100).toFixed(2),
+			marksClass: marksClass(avgObtained, avgMax),
+			sgpaClass: sgpaClass(props.entry.avg_sgpa_x100 / 100),
+			marksPercent: avgMax > 0 ? Math.round((avgObtained / avgMax) * 10000) / 100 : 0,
+			sem: props.selectedSemester ? props.selectedSemester.toString() : "",
+		};
+	};
 
 	return (
 		<div class={`${props.class} grid col-span-full grid-cols-subgrid`}>
@@ -305,13 +313,13 @@ function LeaderboardRowComponent(props: LeaderboardRowProps) {
 						index={props.index}
 						onSelect={props.onSelect}
 						showCollege={props.showCollege}
-						avgObtained={avgObtained}
-						avgMax={avgMax}
-						semester={semester}
-						formattedSgpa={formattedSgpa}
-						marksClassName={marksClassName}
-						sgpaClassName={sgpaClassName}
-						percentObtained={percentObtained}
+						avgObtained={data().avgObtained}
+						avgMax={data().avgMax}
+						semester={data().sem}
+						formattedSgpa={data().sgpa}
+						marksClassName={data().marksClass}
+						sgpaClassName={data().sgpaClass}
+						percentObtained={data().marksPercent}
 					/>
 				)}
 			</For>
@@ -338,6 +346,7 @@ function MobileLeaderboardRow(props: RowVariantProps) {
 
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: grid row container
+		// biome-ignore lint/a11y/useFocusableInteractive: can't use btn
 		<div
 			class={cn(
 				"group/row @min-desktop:hidden grid grid-cols-[max-content_1fr] gap-3 px-3 py-5 border-be-[0.07rem] border-border hover:bg-hover/50 active:bg-hover cursor-pointer focus-ring",
@@ -345,7 +354,7 @@ function MobileLeaderboardRow(props: RowVariantProps) {
 			)}
 			onClick={props.onSelect}
 			onKeyDown={(e) => handleRowKbEvent(e, props.onSelect)}
-			tabIndex={0}
+			tabindex={0}
 			role="button"
 		>
 			<div>
@@ -415,6 +424,7 @@ function DesktopLeaderboardRow(props: RowVariantProps) {
 
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: grid row container
+		// biome-ignore lint/a11y/useFocusableInteractive: --
 		<div
 			class={cn(
 				"hidden @min-desktop:grid",
@@ -424,7 +434,7 @@ function DesktopLeaderboardRow(props: RowVariantProps) {
 			)}
 			onClick={props.onSelect}
 			onKeyDown={(e) => handleRowKbEvent(e, props.onSelect)}
-			tabIndex={0}
+			tabindex={0}
 			role="button"
 		>
 			<span class="text-dim-fg text-sm">{props.index + 1}</span>

@@ -1,6 +1,6 @@
-import CheckIcon from "lucide-solid/icons/check";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show, untrack } from "solid-js";
 import ChevronDown from "~/components/icons/chevron-down";
+import { CheckIcon } from "~/components/icons/lucide";
 import Popover from "~/components/ui/popover";
 import { cn } from "~/components/utils";
 import { useDebouncedState } from "~/hooks/use-debounce";
@@ -52,8 +52,8 @@ export default function MultiSelect(props: SelectProps) {
 		() => props.selected,
 		(items) => props.onChange(items),
 		{
-			immediate: props.immediate ?? true,
-			delay: props.debounceDelay ?? 500,
+			immediate: untrack(() => props.immediate) ?? true,
+			delay: untrack(() => props.debounceDelay) ?? 500,
 		},
 	);
 
@@ -67,9 +67,7 @@ export default function MultiSelect(props: SelectProps) {
 	}
 
 	function scrollToFirstChecked() {
-		const target = contentRef?.querySelector<HTMLElement>(
-			'.multi-select-option[data-checked="true"]',
-		);
+		const target = contentRef?.querySelector<HTMLElement>(".multi-select-option[data-checked]");
 
 		target?.scrollIntoView({ behavior: "instant", block: "nearest" });
 	}
@@ -214,13 +212,13 @@ export default function MultiSelect(props: SelectProps) {
 				<Show when={filteredOptions().length === 0}>
 					<div class="px-3 py-2 text-sm text-dim-fg">No matches</div>
 				</Show>
-				<For each={filteredOptions()}>
+				<For each={filteredOptions()} keyed={(option) => option.value}>
 					{(option) => (
 						<Option
-							value={option.value}
-							label={option.label}
+							value={option().value}
+							label={option().label}
 							selected={debounced.value()}
-							onChange={(checked) => handleChange(option.value, checked)}
+							onChange={(checked) => handleChange(option().value, checked)}
 						/>
 					)}
 				</For>

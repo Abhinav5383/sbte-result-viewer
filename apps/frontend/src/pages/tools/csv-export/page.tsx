@@ -4,9 +4,8 @@
 import type { ResultRow } from "@app/shared/dto";
 import { ExportField } from "@app/shared/schemas";
 import { useSearchParams } from "@solidjs/router";
-import FileSpreadsheetIcon from "lucide-solid/icons/file-spreadsheet";
-import TrashIcon from "lucide-solid/icons/trash";
-import { For, onMount, Show } from "solid-js";
+import { For, onSettled, Show } from "solid-js";
+import { FileSpreadsheetIcon, TrashIcon } from "~/components/icons/lucide";
 import { ResultsFilter } from "~/components/misc/results-filter/component";
 import { useFilterControls } from "~/components/misc/results-filter/hook";
 import { SortBy, SortDirection } from "~/components/misc/results-filter/types";
@@ -91,7 +90,7 @@ export default function CsvExportPage() {
 
 	const resultsHook = useResults(filters, { limit: 100 });
 
-	onMount(() => {
+	onSettled(() => {
 		if (searchParams.fields === undefined) {
 			setSearchParams({ fields: DEFAULT_FIELDS.join("__") }, { replace: true });
 		}
@@ -295,6 +294,7 @@ function PreviewCsv(props: PreviewCsvProps) {
 					>
 						<VirtualList
 							items={props.results}
+							itemKey={(item) => item.roll}
 							defaultRowHeight={32}
 							containerProps={{
 								role: "rowgroup",
@@ -310,20 +310,16 @@ function PreviewCsv(props: PreviewCsvProps) {
 									)}
 								>
 									<For each={props.selectedFields}>
-										{(field) => {
-											const value = extractField(args.item, field, meta);
-
-											return (
-												<div
-													role="cell"
-													class="border-be-[0.07rem] border-e-[0.07rem] first-of-type:border-s-[0.07rem] border-border px-3 py-2"
-												>
-													<span class="inline-block w-max tabular-nums">
-														{value}
-													</span>
-												</div>
-											);
-										}}
+										{(field) => (
+											<div
+												role="cell"
+												class="border-be-[0.07rem] border-e-[0.07rem] first-of-type:border-s-[0.07rem] border-border px-3 py-2"
+											>
+												<span class="inline-block w-max tabular-nums">
+													{extractField(args.item, field, meta)}
+												</span>
+											</div>
+										)}
 									</For>
 								</div>
 							)}

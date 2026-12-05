@@ -1,5 +1,5 @@
-import { A } from "@solidjs/router";
 import { Show } from "solid-js";
+import { Link } from "~/components/ui/link";
 import { useMeta } from "~/hooks/use-meta";
 import { ResultListPage } from "./results/page";
 
@@ -34,19 +34,19 @@ function HeroSection(props: { total: number; loading: boolean; error?: string })
 
 					<p class="max-w-[48ch] text-normal-fg text-base @min-mobile:text-lg">
 						Instantly search, filter, check the{" "}
-						<A
+						<Link
 							href="/leaderboard"
 							class="text-accent-fg-dark dark:text-accent-fg-light"
 						>
 							leaderboard
-						</A>
+						</Link>
 						, and{" "}
-						<A
+						<Link
 							href="/tools/csv-export"
 							class="text-accent-fg-dark dark:text-accent-fg-light"
 						>
 							export
-						</A>{" "}
+						</Link>{" "}
 						detailed student results from any government polytechnic college in Bihar.
 					</p>
 				</header>

@@ -1,4 +1,5 @@
-import { createEffect, createSignal, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createEffect, createSignal } from "solid-js";
 import "./styles.css";
 
 interface DialogProps {
@@ -11,13 +12,14 @@ interface DialogProps {
 export function Dialog(props: DialogProps) {
 	const [dialogRef, setDialogRef] = createSignal<HTMLDialogElement | null>(null);
 
-	createEffect(() => {
-		const dialog = dialogRef();
-		if (dialog) {
-			if (props.open && !dialog.open) dialog.showModal();
-			if (!props.open && dialog.open) dialog.close();
-		}
-	});
+	createEffect(
+		() => ({ dialog: dialogRef(), open: props.open }),
+		({ dialog, open }) => {
+			if (!dialog) return;
+			if (open && !dialog.open) dialog.showModal();
+			if (!open && dialog.open) dialog.close();
+		},
+	);
 
 	return (
 		<dialog

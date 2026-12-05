@@ -1,17 +1,11 @@
-import {
-	createEffect,
-	createMemo,
-	createSignal,
-	For,
-	type JSX,
-	onCleanup,
-	onMount,
-} from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createEffect, createMemo, createSignal, For, untrack } from "solid-js";
 
 interface ResultTableContentsProps<T> {
 	defaultRowHeight?: number;
 	rowHeight?: number;
 	items: T[];
+	itemKey?: (item: T) => string | number;
 	RowComponent?: (props: { item: T; index: number; class: string }) => JSX.Element;
 	children?: (item: T, index: number) => JSX.Element;
 	containerProps?: JSX.HTMLAttributes<HTMLDivElement>;
@@ -27,96 +21,100 @@ export default function VirtualList<T>(props: ResultTableContentsProps<T>) {
 	const [rowHeight, setRowHeight] = createSignal<number>(initialHeight);
 	const [containerRef, setContainerRef] = createSignal<HTMLDivElement | undefined>();
 
-	const initialRowsPerViewport = Math.ceil(
-		(typeof window !== "undefined" ? window.innerHeight : 800) / initialHeight,
+	const [scroll, setScroll] = createSignal({
+		y: 0,
+		vh: typeof window !== "undefined" ? window.innerHeight : 800,
+	});
+
+	const visibleIndices = createMemo(
+		() => {
+			const rH = rowHeight();
+			const { y, vh } = scroll();
+			const total = props.items.length;
+
+			const rowsPerViewport = Math.ceil(vh / rH);
+			const overscan = Math.max(rowsPerViewport * 2, 25);
+
+			const startIndex = Math.floor(y / rH);
+			const endIndex = Math.ceil((y + vh) / rH);
+
+			const end = Math.min(total - 1, endIndex + overscan);
+			const start = Math.max(0, Math.min(end, startIndex - overscan));
+			return { start, end };
+		},
+		{ equals: (a, b) => a.start === b.start && a.end === b.end },
 	);
-	const initialOverscan = Math.max(initialRowsPerViewport * 2, 25);
 
-	const [visibleIndices, setVisibleIndices] = createSignal({
-		start: 0,
-		end: initialRowsPerViewport + initialOverscan,
-	});
-
-	function handleResize(parent: HTMLDivElement) {
-		const row = parent.querySelector<HTMLDivElement>(`.${ROW_CLASS}`);
-		if (!row) return;
-
-		const height = row.getBoundingClientRect().height;
-		if (height && height !== rowHeight()) {
-			setRowHeight(height);
-			handleScroll(undefined, height);
-		}
+	function measureScroll(container: HTMLElement) {
+		const y = Math.max(0, -container.getBoundingClientRect().top);
+		const vh = window.innerHeight;
+		setScroll((prev) => (prev.y === y && prev.vh === vh ? prev : { y, vh }));
 	}
 
-	function handleScroll(_e?: Event, rHeight = rowHeight()) {
-		const scrollContainer = containerRef();
-		if (!scrollContainer) return;
-
-		const containerTop = scrollContainer.getBoundingClientRect().top;
-		const containerYScroll = Math.max(0, -containerTop);
-
-		const rowsPerViewport = Math.ceil(window.innerHeight / rHeight);
-		const overscan = Math.max(rowsPerViewport * 2, 25);
-
-		const startIndex = Math.floor(containerYScroll / rHeight);
-		const endIndex = Math.ceil((containerYScroll + window.innerHeight) / rHeight);
-
-		const adjustedEndIndex = Math.min(props.items.length - 1, endIndex + overscan);
-		const adjustedStartIndex = Math.min(adjustedEndIndex, Math.max(0, startIndex - overscan));
-
-		if (
-			adjustedStartIndex !== visibleIndices().start ||
-			adjustedEndIndex !== visibleIndices().end
-		) {
-			setVisibleIndices({ start: adjustedStartIndex, end: adjustedEndIndex });
-		}
-
-		// Trigger loadMore proactively well before the bottom edge
-		if (adjustedEndIndex >= props.items.length - 25 && props.items.length > 0) {
-			props.onScrollBottom?.();
-		}
+	function measureRowHeight(container: HTMLElement) {
+		const row = container.querySelector<HTMLElement>(`.${ROW_CLASS}`);
+		const height = row?.getBoundingClientRect().height;
+		if (height) setRowHeight(height);
 	}
 
-	onMount(() => {
-		const scroller = props.scrollElement ?? window;
-		scroller.addEventListener("scroll", handleScroll, { passive: true });
+	createEffect(
+		() => ({ el: props.scrollElement, container: containerRef() }),
+		({ el, container }) => {
+			if (!container) return;
 
-		const listContainer = containerRef();
-		let observer: ResizeObserver | null = null;
-		if (listContainer) {
-			listContainer.style.overflowAnchor = "none";
+			const scroller = el ?? window;
+			const onScroll = () => measureScroll(container);
+			scroller.addEventListener("scroll", onScroll, { passive: true });
 
-			observer = new ResizeObserver(() => handleResize(listContainer));
-			observer.observe(listContainer);
-			handleResize(listContainer);
-		}
+			container.style.overflowAnchor = "none";
+			const observer = new ResizeObserver(() => {
+				measureRowHeight(container);
+				measureScroll(container);
+			});
+			observer.observe(container);
 
-		onCleanup(() => {
-			scroller.removeEventListener("scroll", handleScroll);
-			if (observer) observer.disconnect();
-		});
-	});
+			measureRowHeight(container);
+			measureScroll(container);
 
-	createEffect(() => {
-		const start = visibleIndices().start;
-		const end = visibleIndices().end;
-		const rH = rowHeight();
-		const total = props.items.length;
+			return () => {
+				scroller.removeEventListener("scroll", onScroll);
+				observer.disconnect();
+			};
+		},
+	);
 
-		const paddingTop = start * rH;
-		const paddingBottom = Math.max(0, (total - (end + 1)) * rH);
+	createEffect(
+		() => ({
+			start: visibleIndices().start,
+			end: visibleIndices().end,
+			rH: rowHeight(),
+			total: props.items.length,
+			el: containerRef(),
+		}),
+		({ start, end, rH, total, el }) => {
+			if (!el) return;
+			el.style.paddingTop = `${start * rH}px`;
+			el.style.paddingBottom = `${Math.max(0, (total - (end + 1)) * rH)}px`;
+		},
+	);
 
-		const el = containerRef();
-		if (el) {
-			el.style.paddingTop = `${paddingTop}px`;
-			el.style.paddingBottom = `${paddingBottom}px`;
-		}
-	});
+	createEffect(
+		() => ({ total: props.items.length, container: containerRef() }),
+		({ container }) => {
+			if (container) measureScroll(container);
+		},
+	);
 
-	createEffect(() => {
-		props.items.length;
-		handleScroll();
-	});
+	createEffect(
+		() => ({
+			end: visibleIndices().end,
+			total: props.items.length,
+			onScrollBottom: props.onScrollBottom,
+		}),
+		({ end, total, onScrollBottom }) => {
+			if (total > 0 && end >= total - 50) untrack(() => onScrollBottom?.());
+		},
+	);
 
 	const visibleItems = createMemo(() => {
 		const items: T[] = [];
@@ -131,18 +129,16 @@ export default function VirtualList<T>(props: ResultTableContentsProps<T>) {
 
 	return (
 		<div {...props.containerProps} ref={setContainerRef}>
-			<For each={visibleItems()}>
+			<For each={visibleItems()} keyed={(item) => props.itemKey?.(item) ?? item}>
 				{(item, localIdx) => {
+					const index = () => visibleIndices().start + localIdx();
+
 					if (props.children) {
-						return props.children(item, visibleIndices().start + localIdx());
+						return <>{props.children(item(), index())}</>;
 					}
 					if (props.RowComponent) {
 						return (
-							<props.RowComponent
-								item={item}
-								index={visibleIndices().start + localIdx()}
-								class={ROW_CLASS}
-							/>
+							<props.RowComponent item={item()} index={index()} class={ROW_CLASS} />
 						);
 					}
 					return null;

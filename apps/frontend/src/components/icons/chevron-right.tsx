@@ -1,6 +1,6 @@
-import type { ComponentProps } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
-export function ChevronRightIcon(props: ComponentProps<"svg">) {
+export function ChevronRightIcon(props: JSX.SVGAttributes<SVGSVGElement>) {
 	return (
 		// biome-ignore lint/a11y/noSvgWithoutTitle: _-_
 		<svg

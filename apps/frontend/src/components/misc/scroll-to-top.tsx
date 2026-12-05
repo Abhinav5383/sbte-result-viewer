@@ -1,5 +1,5 @@
-import ChevronUpIcon from "lucide-solid/icons/chevron-up";
-import { createSignal, onCleanup, onMount } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
+import { ChevronUpIcon } from "~/components/icons/lucide";
 
 export function ScrollToTopButton() {
 	const [scrollToTopVisible, setScrollToTopVisible] = createSignal(false);
@@ -15,13 +15,13 @@ export function ScrollToTopButton() {
 		}
 	}
 
-	onMount(() => {
+	onSettled(() => {
 		handleScroll();
 		window.addEventListener("scroll", handleScroll, { passive: true });
 
-		onCleanup(() => {
+		return () => {
 			window.removeEventListener("scroll", handleScroll);
-		});
+		};
 	});
 
 	return (

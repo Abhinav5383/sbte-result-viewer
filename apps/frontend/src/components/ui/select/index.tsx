@@ -1,6 +1,6 @@
-import CheckIcon from "lucide-solid/icons/check";
 import { For, Show } from "solid-js";
 import ChevronDown from "~/components/icons/chevron-down";
+import { CheckIcon } from "~/components/icons/lucide";
 import { cn } from "~/components/utils";
 
 import "./styles.css";
@@ -72,7 +72,6 @@ function FancySelect(props: SelectProps) {
 			}}
 		>
 			<button type="button" class={cn("select-trigger", props.triggerClass)}>
-				{/* @ts-expect-error */}
 				<selectedcontent></selectedcontent>
 				<span class="arrow">
 					<ChevronDown />

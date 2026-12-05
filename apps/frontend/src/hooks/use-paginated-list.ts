@@ -1,4 +1,4 @@
-import { createEffect, createSignal, on } from "solid-js";
+import { createEffect, createSignal } from "solid-js";
 import type { FilterControls, SortBy, SortDirection } from "~/components/misc/results-filter/types";
 
 export interface ListParams {
@@ -12,6 +12,8 @@ export interface ListParams {
 	limit: number;
 	cursor?: string;
 }
+
+type FilterParams = Omit<ListParams, "limit" | "cursor">;
 
 export interface ListPage<Row> {
 	results: Row[];
@@ -53,7 +55,7 @@ export function usePaginatedList<Row>(
 		return STEP_LIMITS[Math.min(pageStep, STEP_LIMITS.length - 1)];
 	}
 
-	function buildParams(): ListParams {
+	function readFilters(): FilterParams {
 		const q = options.withSearch ? filters.query().trim() : "";
 
 		return {
@@ -64,11 +66,10 @@ export function usePaginatedList<Row>(
 			q: q.length >= MIN_SEARCH_LENGTH ? q : undefined,
 			by: filters.sortBy(),
 			order: filters.sortOrder(),
-			limit: getCurrentLimit(),
 		};
 	}
 
-	async function loadInitial() {
+	async function loadInitial(params: FilterParams) {
 		currentAbort?.abort();
 		currentAbort = new AbortController();
 		const gen = ++requestGen;
@@ -78,7 +79,10 @@ export function usePaginatedList<Row>(
 		setError(null);
 
 		try {
-			const data = await options.fetchPage(buildParams(), currentAbort.signal);
+			const data = await options.fetchPage(
+				{ ...params, limit: getCurrentLimit() },
+				currentAbort.signal,
+			);
 			if (gen !== requestGen) return;
 			setResults(data.results);
 			setTotal(data.total);
@@ -92,7 +96,9 @@ export function usePaginatedList<Row>(
 		}
 	}
 
-	createEffect(on(buildParams, () => loadInitial()));
+	createEffect(readFilters, (params) => {
+		loadInitial(params);
+	});
 
 	async function loadMore() {
 		const cursor = nextCursor();
@@ -103,7 +109,10 @@ export function usePaginatedList<Row>(
 
 		const gen = requestGen;
 		try {
-			const data = await options.fetchPage({ ...buildParams(), cursor }, currentAbort.signal);
+			const data = await options.fetchPage(
+				{ ...readFilters(), limit: getCurrentLimit(), cursor },
+				currentAbort.signal,
+			);
 			if (gen !== requestGen) return;
 			setResults((prev) => [...prev, ...data.results]);
 			setNextCursor(data.next_cursor);
@@ -123,6 +132,6 @@ export function usePaginatedList<Row>(
 		error,
 		hasMore: () => !!nextCursor(),
 		loadMore,
-		retry: loadInitial,
+		retry: () => loadInitial(readFilters()),
 	};
 }

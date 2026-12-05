@@ -1,4 +1,5 @@
-import { createEffect, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createEffect } from "solid-js";
 import { cn } from "~/components/utils";
 
 import "./styles.css";
@@ -15,14 +16,17 @@ interface PopoverProps {
 export default function Popover(props: PopoverProps) {
 	let popoverRef: HTMLDivElement | undefined;
 
-	createEffect(() => {
-		if (!popoverRef) return;
-		if (props.isOpen) {
-			popoverRef.showPopover();
-		} else {
-			popoverRef.hidePopover();
-		}
-	});
+	createEffect(
+		() => props.isOpen,
+		(isOpen) => {
+			if (!popoverRef) return;
+			if (isOpen) {
+				popoverRef.showPopover();
+			} else {
+				popoverRef.hidePopover();
+			}
+		},
+	);
 
 	return (
 		<>

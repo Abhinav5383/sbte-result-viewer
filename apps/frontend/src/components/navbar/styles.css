@@ -29,8 +29,8 @@
 		opacity: 0;
 	}
 
-	&:has(a.nav-target:is(:hover, :focus-visible))::after,
-	&:has(a.nav-target.active)::after {
+	&:has(a.nav-target:where([data-active]:not(.nav-home), .nav-home[aria-current="page"]))::after,
+	&:has(a.nav-target:is(:hover, :focus-visible))::after {
 		opacity: 1;
 	}
 
@@ -38,7 +38,8 @@
 		anchor-name: --nav;
 	}
 
-	&:not(:has(a.nav-target:is(:hover, :focus-visible))) a.nav-target.active {
+	&:not(:has(a.nav-target:is(:hover, :focus-visible)))
+		a.nav-target:where([data-active]:not(.nav-home), .nav-home[aria-current="page"]) {
 		anchor-name: --nav;
 	}
 }
@@ -60,7 +61,7 @@
 }
 
 @supports not (anchor-name: --nav) {
-	.nav-target.active {
+	.nav-target:where([data-active]:not(.nav-home), .nav-home[aria-current="page"]) {
 		background: oklch(100% 0 0 / 0.2);
 	}
 

@@ -1,7 +1,5 @@
-import MoonIcon from "lucide-solid/icons/moon";
-import SunIcon from "lucide-solid/icons/sun";
-import SunMoonIcon from "lucide-solid/icons/sun-moon";
 import { Match, Switch } from "solid-js";
+import { MoonIcon, SunIcon, SunMoonIcon } from "~/components/icons/lucide";
 import { ThemePreference, useTheme } from "~/hooks/use-theme";
 
 export function ThemeToggle(props: { class?: string }) {

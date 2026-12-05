@@ -1,9 +1,8 @@
 import { resultDownloadUrl } from "@app/shared/consts";
 import type { SubjectDetail } from "@app/shared/dto";
 import { PAPER_NAME, PAPER_TYPE } from "@app/shared/types";
-import ExternalLinkIcon from "lucide-solid/icons/external-link";
-import XIcon from "lucide-solid/icons/x";
-import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { ExternalLinkIcon, XIcon } from "~/components/icons/lucide";
 import { BranchBadge } from "~/components/misc/badges";
 import { Button } from "~/components/ui/button";
 import { Dialog } from "~/components/ui/dialog";
@@ -27,23 +26,9 @@ export function DetailsDialog(props: DetailsDialogProps) {
 	const { data, loading, error } = useResultDetail(() => (props.open && props.roll) || null);
 
 	function closeDialog() {
+		setSelectedSemesterRoll("");
 		props.onClose();
 	}
-
-	createEffect(() => {
-		if (!props.open) {
-			setSelectedSemesterRoll("");
-			return;
-		}
-		const d = data();
-		if (d) {
-			const current = selectedSemesterRoll();
-			const hasCurrent = d.results?.some((r) => r.roll === current);
-			if (!hasCurrent) {
-				setSelectedSemesterRoll(d.result.roll);
-			}
-		}
-	});
 
 	const activeResult = createMemo(() => {
 		const d = data();

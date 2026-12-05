@@ -1,9 +1,11 @@
 import type { ResultRow } from "@app/shared/dto";
 import { useSearchParams } from "@solidjs/router";
-import ArrowDownWideNarrow from "lucide-solid/icons/arrow-down-wide-narrow";
-import ArrowUpWideNarrow from "lucide-solid/icons/arrow-up-wide-narrow";
 import { type Accessor, For, Show } from "solid-js";
 import { ChevronRightIcon } from "~/components/icons/chevron-right";
+import {
+	ArrowDownWideNarrowIcon as ArrowDownWideNarrow,
+	ArrowUpWideNarrowIcon as ArrowUpWideNarrow,
+} from "~/components/icons/lucide";
 import { BranchBadge, PercentageBadge } from "~/components/misc/badges";
 import { ListLoadingRow } from "~/components/misc/list-loading-row";
 import { SortBy, SortDirection } from "~/components/misc/results-filter/types";
@@ -274,6 +276,7 @@ function ResultTableContents(props: ResultTableContentsProps) {
 			<VirtualList
 				defaultRowHeight={DEFAULT_ROW_HEIGHT}
 				items={props.results}
+				itemKey={(item) => item.roll}
 				containerProps={{ class: "grid col-span-full grid-cols-subgrid" }}
 				onScrollBottom={props.loadMore}
 				RowComponent={(args) => (
@@ -308,11 +311,13 @@ function calcPercentObtained(obtained: number, maximum: number) {
 }
 
 function ResultRowComponent(props: ResultRowProps) {
-	const percentObtained = calcPercentObtained(props.item.total_obtained, props.item.total_max);
-	const marksClassName = marksClass(props.item.total_obtained, props.item.total_max);
-	const sgpaClassName = sgpaClass(props.item.sgpa_x100 / 100);
-	const formattedSgpa = (props.item.sgpa_x100 / 100).toFixed(2);
-	const semester = props.item.semester.toString();
+	const data = () => ({
+		marksPercent: calcPercentObtained(props.item.total_obtained, props.item.total_max),
+		marksClass: marksClass(props.item.total_obtained, props.item.total_max),
+		sgpaClass: sgpaClass(props.item.sgpa_x100 / 100),
+		sgpa: (props.item.sgpa_x100 / 100).toFixed(2),
+		sem: props.item.semester.toString(),
+	});
 
 	return (
 		<div class={`${props.class} grid col-span-full grid-cols-subgrid`}>
@@ -323,11 +328,11 @@ function ResultRowComponent(props: ResultRowProps) {
 						index={props.index}
 						onSelect={props.onSelect}
 						showCollege={props.showCollege}
-						semester={semester}
-						formattedSgpa={formattedSgpa}
-						marksClassName={marksClassName}
-						sgpaClassName={sgpaClassName}
-						percentObtained={percentObtained}
+						semester={data().sem}
+						formattedSgpa={data().sgpa}
+						marksClassName={data().marksClass}
+						sgpaClassName={data().sgpaClass}
+						percentObtained={data().marksPercent}
 					/>
 				)}
 			</For>
@@ -348,6 +353,7 @@ function MobileResultRow(props: RowVariantProps) {
 
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: grid row container
+		// biome-ignore lint/a11y/useFocusableInteractive: --
 		<div
 			class={cn(
 				"group/row @min-desktop:hidden grid grid-cols-[max-content_1fr] gap-3 px-3 py-5 border-be-[0.07rem] border-border hover:bg-hover/50 active:bg-hover cursor-pointer focus-ring",
@@ -355,7 +361,7 @@ function MobileResultRow(props: RowVariantProps) {
 			)}
 			onClick={props.onSelect}
 			onKeyDown={(e) => handleRowKbEvent(e, props.onSelect)}
-			tabIndex={0}
+			tabindex={0}
 			role="button"
 		>
 			<div>
@@ -426,6 +432,7 @@ function DesktopResultRow(props: RowVariantProps) {
 
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: grid row container
+		// biome-ignore lint/a11y/useFocusableInteractive: --
 		<div
 			class={cn(
 				"hidden @min-desktop:grid",
@@ -435,7 +442,7 @@ function DesktopResultRow(props: RowVariantProps) {
 			)}
 			onClick={props.onSelect}
 			onKeyDown={(e) => handleRowKbEvent(e, props.onSelect)}
-			tabIndex={0}
+			tabindex={0}
 			role="button"
 		>
 			<span class="text-dim-fg text-sm">{props.index + 1}</span>

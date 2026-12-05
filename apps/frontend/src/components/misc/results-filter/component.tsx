@@ -1,5 +1,5 @@
-import SearchIcon from "lucide-solid/icons/search";
 import { untrack } from "solid-js";
+import { SearchIcon } from "~/components/icons/lucide";
 import { Button } from "~/components/ui/button";
 import MultiSelect from "~/components/ui/multi-select";
 import { Select } from "~/components/ui/select";
@@ -17,7 +17,7 @@ export interface ResultsFilterProps {
 
 export function ResultsFilter(props: ResultsFilterProps) {
 	const meta = useMeta();
-	const filters = props.hook;
+	const filters = untrack(() => props.hook);
 
 	const collegeOptions = () => {
 		const selectedBranches = new Set(filters.branch());

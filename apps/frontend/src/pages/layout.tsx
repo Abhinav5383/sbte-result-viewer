@@ -1,14 +1,13 @@
-import { useLocation } from "@solidjs/router";
-import { type JSX, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 import Navbar from "~/components/navbar";
 import BouncingDotsLoader from "~/components/ui/loaders/bouncing-dots";
 import { useMeta } from "~/hooks/use-meta";
 
-export default function RootLayout(props: { children: JSX.Element }) {
-	const loc = useLocation();
+export default function RootLayout(props: { children?: JSX.Element }) {
 	const meta = useMeta();
 
-	const hadInitialQuery = loc.search.length > 0 || window.location.search.length > 0;
+	const hadInitialQuery = window.location.search.length > 0;
 	const shouldWaitForMeta = () => hadInitialQuery && meta.loading() && !meta.error();
 
 	return (

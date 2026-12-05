@@ -1,6 +1,6 @@
-import { A } from "@solidjs/router";
 import { For } from "solid-js";
 import { ChevronRightIcon } from "~/components/icons/chevron-right";
+import { Link } from "~/components/ui/link";
 
 import "./styles.css";
 
@@ -25,7 +25,7 @@ export function ToolsPage() {
 				<For each={tools}>
 					{(tool) => (
 						<li class="grid">
-							<A href={tool.path} class="tool-link grid p-1">
+							<Link href={tool.path} class="tool-link grid p-1">
 								<div class="grid p-4 bg-surface rounded-lg border border-border-subtle hover:shadow-xl focus-visible:shadow-xl">
 									<h2 class="flex justify-between text-lg font-semibold">
 										{tool.name}
@@ -34,7 +34,7 @@ export function ToolsPage() {
 
 									<p class="text-dim-fg">{tool.desc}</p>
 								</div>
-							</A>
+							</Link>
 						</li>
 					)}
 				</For>

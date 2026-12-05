@@ -1,4 +1,4 @@
-import { type Accessor, createEffect, createSignal, on, onCleanup } from "solid-js";
+import { type Accessor, createEffect, createSignal, onCleanup } from "solid-js";
 
 export interface UseDebouncedStateOptions {
 	delay?: number;
@@ -13,7 +13,7 @@ export function useDebouncedState<T>(
 	const delay = options?.delay ?? 300;
 	const immediate = options?.immediate ?? false;
 
-	const [value, setInternalValue] = createSignal<T>(externalValue());
+	const [value, setInternalValue] = createSignal<T>(() => externalValue());
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	function clearTimer() {
@@ -21,16 +21,9 @@ export function useDebouncedState<T>(
 		timer = undefined;
 	}
 
-	createEffect(
-		on(
-			externalValue,
-			(ext) => {
-				clearTimer();
-				setInternalValue(() => ext);
-			},
-			{ defer: true },
-		),
-	);
+	// The signal above re-derives from `externalValue` whenever it changes,
+	// so a pending commit of a stale value must be dropped.
+	createEffect(externalValue, clearTimer);
 
 	function commit(val: T) {
 		clearTimer();

@@ -81,7 +81,7 @@
 			visibility: hidden;
 		}
 
-		&[data-checked="true"] {
+		&[data-checked] {
 			color: var(--color-bright-fg);
 			background-color: oklch(from var(--color-accent-bg) l c h / 0.3);
 
@@ -96,11 +96,11 @@
 			background-color: var(--color-hover);
 		}
 
-		&[data-checked="true"]:is(:focus-visible, :hover) {
+		&[data-checked]:is(:focus-visible, :hover) {
 			background-color: oklch(from var(--color-accent-bg) l c h / 0.45);
 		}
 
-		&[data-checked="true"]:focus-visible {
+		&[data-checked]:focus-visible {
 			outline: 0.11rem solid var(--color-accent-bg);
 			outline-offset: 0.07rem;
 		}

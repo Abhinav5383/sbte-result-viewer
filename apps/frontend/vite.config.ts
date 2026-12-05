@@ -1,9 +1,9 @@
 import { execSync } from "node:child_process";
 import { copyFileSync } from "node:fs";
 import path from "node:path";
+import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
-import solid from "vite-plugin-solid";
 
 export default defineConfig({
 	define: {
@@ -26,8 +26,8 @@ export default defineConfig({
 
 	resolve: {
 		alias: {
-			"~": path.resolve(__dirname, "src"),
-			"@app/shared": path.resolve(__dirname, "../shared/src"),
+			"~": path.resolve(import.meta.dirname, "src"),
+			"@app/shared": path.resolve(import.meta.dirname, "../shared/src"),
 		},
 	},
 });

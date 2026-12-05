@@ -1,6 +1,6 @@
-import { A } from "@solidjs/router";
 import GithubIcon from "~/components/icons/github";
 import { ThemeToggle } from "~/components/misc/theme-toggle";
+import { Link } from "~/components/ui/link";
 
 import "./styles.css";
 
@@ -8,26 +8,26 @@ export default function Navbar() {
 	return (
 		<header class="page-header grid py-4">
 			<nav class="flex items-center justify-between gap-x-4 flex-wrap px-8 text-accent-bg-text">
-				<A href="/" style="color: unset; text-decoration: unset;">
+				<Link href="/" style="color: unset; text-decoration: unset;">
 					<span class="block py-1 px-2 font-extrabold text-2xl">SBTE Exam Results</span>
-				</A>
+				</Link>
 
 				<div class="links flex flex-wrap justify-center items-center">
-					<A href="/" end class="nav-target">
+					<Link href="/" class="nav-target nav-home">
 						Results
-					</A>
+					</Link>
 
-					<A href="/leaderboard" class="nav-target">
+					<Link href="/leaderboard" class="nav-target">
 						Leaderboard
-					</A>
+					</Link>
 
-					<A href="/about" class="nav-target">
+					<Link href="/about" class="nav-target">
 						About
-					</A>
+					</Link>
 
-					<A href="/tools" class="nav-target">
+					<Link href="/tools" class="nav-target">
 						Tools
-					</A>
+					</Link>
 
 					<a
 						target="_blank"
