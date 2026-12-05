@@ -1,5 +1,6 @@
 import { For } from "solid-js";
 import { ChevronRightIcon } from "~/components/icons/chevron-right";
+import { PageMeta } from "~/components/misc/page-meta";
 import { Link } from "~/components/ui/link";
 import { paths } from "~/routes";
 
@@ -21,6 +22,11 @@ export function ToolsPage() {
 
 	return (
 		<main class="p-8 grid gap-4 content-start bg-app">
+			<PageMeta
+				title="Tools | SBTE Results Viewer"
+				description="Extra tools"
+				path={paths.tools()}
+			/>
 			<h1 class="text-5xl font-bold text-normal-fg">Tools</h1>
 			<ul class="tools-list grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))]">
 				<For each={tools}>

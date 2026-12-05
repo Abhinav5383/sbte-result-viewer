@@ -346,7 +346,6 @@ function MobileLeaderboardRow(props: RowVariantProps) {
 
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: grid row container
-		// biome-ignore lint/a11y/useFocusableInteractive: can't use btn
 		<div
 			class={cn(
 				"group/row @min-desktop:hidden grid grid-cols-[max-content_1fr] gap-3 px-3 py-5 border-be-[0.07rem] border-border hover:bg-hover/50 active:bg-hover cursor-pointer focus-ring",
@@ -424,7 +423,6 @@ function DesktopLeaderboardRow(props: RowVariantProps) {
 
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: grid row container
-		// biome-ignore lint/a11y/useFocusableInteractive: --
 		<div
 			class={cn(
 				"hidden @min-desktop:grid",

@@ -1,8 +1,15 @@
+import { PageMeta } from "~/components/misc/page-meta";
 import { Link } from "~/components/ui/link";
+import { paths } from "~/routes";
 
 export default function AboutPage() {
 	return (
 		<main class="grid mx-auto p-8 content-center gap-8 max-w-[70ch]">
+			<PageMeta
+				title="About | SBTE Results Viewer"
+				description="What SBTE Results Viewer offers for browsing Bihar polytechnic results."
+				path={paths.about()}
+			/>
 			<FeaturesSection />
 			<div class="border-be-[0.13rem] border-border" />
 			<DisclaimerSection />

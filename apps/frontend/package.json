@@ -11,6 +11,7 @@
 	},
 	"dependencies": {
 		"@app/shared": "workspace:*",
+		"@solidjs/meta": "^2.0.0",
 		"@solidjs/router": "^2.0.1",
 		"@solidjs/web": "^2.0.4",
 		"clsx": "^2.1.1",

@@ -207,6 +207,7 @@ export default function MultiSelect(props: SelectProps) {
 				class="multi-select-content"
 				ref={contentRef}
 				onKeyDown={handleKeyDown}
+				// biome-ignore lint/a11y/noNoninteractiveTabindex: --
 				tabindex={0}
 			>
 				<Show when={filteredOptions().length === 0}>
@@ -238,6 +239,7 @@ function Option(props: OptionProps) {
 	const checked = () => props.selected.includes(props.value);
 
 	return (
+		// biome-ignore lint/a11y/noNoninteractiveTabindex: --
 		<label class="multi-select-option" tabindex={0} data-checked={checked()}>
 			<input
 				role="option"

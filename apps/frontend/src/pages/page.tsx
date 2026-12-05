@@ -1,4 +1,5 @@
 import { Show } from "solid-js";
+import { PageMeta } from "~/components/misc/page-meta";
 import { Link } from "~/components/ui/link";
 import { useMeta } from "~/hooks/use-meta";
 import { paths } from "~/routes";
@@ -9,6 +10,11 @@ export default function HomePage() {
 
 	return (
 		<main class="grid">
+			<PageMeta
+				title="SBTE Results Viewer | Search Bihar Polytechnic Results"
+				description="Search and see detailed view of student results of any govt. polytechnic college in Bihar."
+				path={paths()}
+			/>
 			<HeroSection
 				total={meta.totalResults()}
 				loading={meta.loading()}

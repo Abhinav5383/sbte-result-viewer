@@ -6,6 +6,7 @@ import { ExportField } from "@app/shared/schemas";
 import { useSearchParams } from "@solidjs/router";
 import { For, onSettled, Show } from "solid-js";
 import { FileSpreadsheetIcon, TrashIcon } from "~/components/icons/lucide";
+import { PageMeta } from "~/components/misc/page-meta";
 import { CollapsibleFilters } from "~/components/misc/results-filter/collapsible";
 import { ResultsFilter } from "~/components/misc/results-filter/component";
 import { useFilterControls } from "~/components/misc/results-filter/hook";
@@ -17,6 +18,7 @@ import { cn } from "~/components/utils";
 import { useMeta } from "~/hooks/use-meta";
 import { useResults } from "~/hooks/use-results";
 import { getExportCsvUrl } from "~/lib/api/results";
+import { paths } from "~/routes";
 
 const EXPORT_FIELDS: { key: ExportField; label: string }[] = [
 	{ key: ExportField.ROLL, label: "Roll No." },
@@ -131,6 +133,11 @@ export default function CsvExportPage() {
 
 	return (
 		<main class="@container grid gap-4 content-start px-6">
+			<PageMeta
+				title="CSV Export | SBTE Results Viewer"
+				description="Filter Bihar polytechnic results by college, branch, admission year and semester, choose the columns, and download them as a CSV file."
+				path={paths.tools["csv-export"]()}
+			/>
 			<div class="py-4 flex justify-between items-center">
 				<h1 class="text-3xl font-bold text-normal-fg">CSV Export</h1>
 

@@ -6,19 +6,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SBTE Results viewer</title>
     <meta name="description"
-        content="Search and see detailed view of student results of any govt. polytechnic college in Bihar." />
+        content="Search and see detailed view of student results of any govt. polytechnic college in Bihar."
+        data-initial-meta />
+    <link rel="canonical" href="https://sbte-results.kabhinav.dev/" data-initial-meta>
+
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <meta name="google-site-verification" content="_KxxYHMIQu53ult_cOMVClsbATEaGJpHDC7T8NpJBfI" />
+
     <script defer src="https://dash.kabhinav.dev/script.js" data-host-url="https://dash.kabhinav.dev"
         data-website-id="59335c33-f348-42b0-ac1f-028479efdd11"></script>
     <script defer src="https://dash.kabhinav.dev/recorder.js"
         data-website-id="59335c33-f348-42b0-ac1f-028479efdd11"></script>
 
+    <meta name="apple-mobile-web-app-title" content="SBTE Results Viewer" />
     <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
     <link rel="shortcut icon" href="/favicon/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-title" content="SBTE Results Viewer" />
     <link rel="manifest" href="/favicon/site.webmanifest" />
     <script>
         (() => {
@@ -26,7 +30,7 @@
                 const theme = localStorage.getItem("sbte_theme") || "system";
                 const isDark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
                 document.documentElement.classList.toggle("dark", isDark);
-            } catch {}
+            } catch { }
         })();
     </script>
 </head>

@@ -1,8 +1,10 @@
+import { PageMeta } from "~/components/misc/page-meta";
 import { CollapsibleFilters } from "~/components/misc/results-filter/collapsible";
 import { ResultsFilter } from "~/components/misc/results-filter/component";
 import { useFilterControls } from "~/components/misc/results-filter/hook";
 import { SortBy, SortDirection } from "~/components/misc/results-filter/types";
 import { useLeaderboard } from "~/hooks/use-leaderboard";
+import { paths } from "~/routes";
 import { LeaderboardTable } from "./components/leaderboard-table";
 
 export default function LeaderboardPage() {
@@ -11,6 +13,11 @@ export default function LeaderboardPage() {
 
 	return (
 		<main class="@container grid content-start">
+			<PageMeta
+				title="Leaderboard | SBTE Results Viewer"
+				description="Top-ranked students across Bihar's government polytechnic colleges, by average SGPA or marks. Filter by college, branch, admission year and semester."
+				path={paths.leaderboard()}
+			/>
 			<div class="px-6 py-4 flex flex-wrap items-center justify-between gap-4">
 				<div class="grid gap-1">
 					<h1 class="text-3xl font-bold text-normal-fg">Leaderboard</h1>
