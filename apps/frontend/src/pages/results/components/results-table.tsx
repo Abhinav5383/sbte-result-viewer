@@ -6,7 +6,7 @@ import {
 	ArrowDownWideNarrowIcon as ArrowDownWideNarrow,
 	ArrowUpWideNarrowIcon as ArrowUpWideNarrow,
 } from "~/components/icons/lucide";
-import { BranchBadge, PercentageBadge } from "~/components/misc/badges";
+import { BranchBadge, PercentageBadge, RollNo } from "~/components/misc/badges";
 import { ListLoadingRow } from "~/components/misc/list-loading-row";
 import { SortBy, SortDirection } from "~/components/misc/results-filter/types";
 import { ScrollToTopButton } from "~/components/misc/scroll-to-top";
@@ -141,7 +141,7 @@ export function ResultsListTable(props: ResultsListTableProps) {
 						<Show when={props.loading}>
 							<div class="absolute top-0 inset-x-0 h-0.5 bg-accent animate-pulse z-20" />
 						</Show>
-						<div class="hidden @min-desktop:grid z-10 sticky top-0 col-span-full grid-cols-subgrid gap-x-0 *:px-4 *:py-3 border-be-[0.07rem] border-border bg-zinc-700 dark:bg-subtle text-zinc-200 dark:text-dim-fg">
+						<div class="hidden @min-desktop:grid z-10 sticky top-0 col-span-full grid-cols-subgrid gap-x-0 *:px-4 *:py-3 border-be-[0.07rem] border-border bg-zinc-700 dark:bg-surface text-zinc-200 dark:text-normal-fg">
 							<div>
 								<strong>#</strong>
 							</div>
@@ -355,8 +355,8 @@ function MobileResultRow(props: RowVariantProps) {
 		// biome-ignore lint/a11y/useSemanticElements: grid row container
 		<div
 			class={cn(
-				"group/row @min-desktop:hidden grid grid-cols-[max-content_1fr] gap-3 px-3 py-5 border-be-[0.07rem] border-border hover:bg-hover/50 active:bg-hover cursor-pointer focus-ring",
-				props.index % 2 === 0 && "bg-subtle/40 dark:bg-surface/30",
+				"group/row @min-desktop:hidden grid grid-cols-[max-content_1fr] gap-3 px-3 py-5 border-be-[0.07rem] border-border dark:border-border-subtle hover:bg-hover/50 active:bg-hover cursor-pointer focus-ring",
+				props.index % 2 === 0 && "bg-subtle/40 dark:bg-transparent",
 			)}
 			onClick={props.onSelect}
 			onKeyDown={(e) => handleRowKbEvent(e, props.onSelect)}
@@ -380,7 +380,11 @@ function MobileResultRow(props: RowVariantProps) {
 				</div>
 
 				<div class="flex items-center gap-x-2 overflow-x-auto whitespace-nowrap">
-					<span class="text-sm text-dim-fg tabular-nums">{props.item.roll.slice(2)}</span>
+					<RollNo
+						prefix={props.item.roll.slice(2, -3)}
+						suffix={props.item.roll.slice(-3)}
+						class="text-sm"
+					/>
 					<span class="text-xs opacity-50">•</span>
 					<span class="text-sm text-dim-fg truncate">
 						{meta.getCollegeName(props.item.college_code)}
@@ -434,8 +438,8 @@ function DesktopResultRow(props: RowVariantProps) {
 		<div
 			class={cn(
 				"hidden @min-desktop:grid",
-				"items-center col-span-full grid-cols-subgrid py-3 border-be-[0.07rem] border-border hover:bg-hover/50 active:bg-hover cursor-pointer px-6",
-				props.index % 2 === 0 && "bg-subtle/40 dark:bg-surface/30",
+				"items-center col-span-full grid-cols-subgrid py-3 border-be-[0.07rem] border-border dark:border-border-subtle hover:bg-hover/50 active:bg-hover cursor-pointer px-6",
+				props.index % 2 === 0 && "bg-subtle/40 dark:bg-transparent",
 				"focus-ring",
 			)}
 			onClick={props.onSelect}
@@ -445,10 +449,7 @@ function DesktopResultRow(props: RowVariantProps) {
 		>
 			<span class="text-dim-fg text-sm">{props.index + 1}</span>
 			<span class="truncate">{props.item.name}</span>
-			<span class="text-dim-fg tabular-nums flex gap-[0.07em]">
-				<span class="opacity-90">{props.item.roll.slice(2, -3)}</span>
-				<span class="text-normal-fg">{props.item.roll.slice(-3)}</span>
-			</span>
+			<RollNo prefix={props.item.roll.slice(2, -3)} suffix={props.item.roll.slice(-3)} />
 
 			<div class="grid grid-cols-2 gap-2 items-center pe-8 tabular-nums">
 				<div class="text-dim-fg text-xs">

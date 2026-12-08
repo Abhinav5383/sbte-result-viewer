@@ -69,3 +69,9 @@
 		background: oklch(100% 0 0 / 0.28);
 	}
 }
+
+.dark .page-header {
+	background-image: none;
+	background-color: var(--color-surface);
+	border-block-end: 0.07rem solid var(--color-border-subtle);
+}

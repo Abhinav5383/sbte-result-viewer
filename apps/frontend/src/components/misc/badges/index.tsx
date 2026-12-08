@@ -46,3 +46,12 @@ export function PercentageBadge(props: { percentObtained: number; class?: string
 		</span>
 	);
 }
+
+export function RollNo(props: { prefix: string; suffix: string; class?: string }) {
+	return (
+		<span class={cn("tabular-nums", props.class)}>
+			<span class="text-dim-fg">{props.prefix}</span>
+			<span class="text-bright-fg">{props.suffix}</span>
+		</span>
+	);
+}

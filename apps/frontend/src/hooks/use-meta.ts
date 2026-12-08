@@ -3,8 +3,6 @@ import { createMemo, createSignal } from "solid-js";
 import { fetchMeta } from "~/lib/api/results";
 import { sortBranches, sortColleges } from "~/lib/meta-order";
 
-// Shared across the app, so it lives at module level (no owner).
-// A plain signal-backed fetch keeps `loading`/`error` available without needing a <Loading> boundary.
 const [metaData, setMetaData] = createSignal<MetaData | undefined>(undefined);
 const [metaLoading, setMetaLoading] = createSignal(true);
 const [metaError, setMetaError] = createSignal<unknown>(undefined);

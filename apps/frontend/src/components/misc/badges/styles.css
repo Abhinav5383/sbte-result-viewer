@@ -3,8 +3,8 @@
 	color: var(--color-normal-fg);
 }
 .dark .branch-badge {
-	background-color: oklch(29% 0.02 250);
-	color: oklch(85% 0.05 250);
+	background-color: oklch(29% 0.012 250);
+	color: oklch(91% 0.03 250);
 }
 
 .branch-badge.civil {
@@ -12,8 +12,8 @@
 	color: oklch(42% 0.08 55);
 }
 .dark .branch-badge.civil {
-	background: oklch(30% 0.045 58);
-	color: oklch(84% 0.16 55);
+	background: oklch(30% 0.027 58);
+	color: oklch(90% 0.096 55);
 }
 
 .branch-badge.cse {
@@ -21,8 +21,8 @@
 	color: oklch(40% 0.16 250);
 }
 .dark .branch-badge.cse {
-	background: oklch(30% 0.06 248);
-	color: oklch(82% 0.18 240);
+	background: oklch(30% 0.036 248);
+	color: oklch(88% 0.108 240);
 }
 
 .branch-badge.electrical {
@@ -30,8 +30,8 @@
 	color: oklch(50% 0.14 70);
 }
 .dark .branch-badge.electrical {
-	background: oklch(33.5% 0.05 88);
-	color: oklch(88% 0.18 85);
+	background: oklch(33.5% 0.03 88);
+	color: oklch(94% 0.108 85);
 }
 
 .branch-badge.electronics {
@@ -39,8 +39,8 @@
 	color: oklch(48% 0.13 160);
 }
 .dark .branch-badge.electronics {
-	background: oklch(30.5% 0.055 160);
-	color: oklch(84% 0.18 155);
+	background: oklch(30.5% 0.033 160);
+	color: oklch(90% 0.108 155);
 }
 
 .branch-badge.mechanical {
@@ -48,8 +48,8 @@
 	color: oklch(35% 0.01 240);
 }
 .dark .branch-badge.mechanical {
-	background: oklch(30.5% 0.026 241);
-	color: oklch(85% 0.08 240);
+	background: oklch(30.5% 0.016 241);
+	color: oklch(91% 0.048 240);
 }
 
 .branch-badge.automobile {
@@ -57,6 +57,6 @@
 	color: oklch(48% 0.17 25);
 }
 .dark .branch-badge.automobile {
-	background: oklch(29% 0.058 18);
-	color: oklch(82% 0.2 25);
+	background: oklch(29% 0.035 18);
+	color: oklch(88% 0.12 25);
 }

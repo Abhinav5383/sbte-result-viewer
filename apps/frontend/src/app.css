@@ -17,7 +17,7 @@
 .about-surface::before {
 	background: radial-gradient(
 		700px 450px at var(--x, 50%) var(--y, 60%),
-		color-mix(in oklab, var(--color-accent-fg) 26%, transparent) 0%,
+		color-mix(in oklab, var(--color-accent-fg) 14%, transparent) 0%,
 		transparent 64%
 	);
 	filter: blur(16px);

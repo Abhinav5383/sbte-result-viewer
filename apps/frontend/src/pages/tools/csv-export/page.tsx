@@ -269,7 +269,7 @@ function PreviewCsv(props: PreviewCsvProps) {
 									return (
 										<div
 											role="columnheader"
-											class="flex items-center justify-between bg-zinc-700 dark:bg-subtle text-zinc-200 dark:text-dim-fg gap-4 px-3 py-2 border-e-[0.07rem] border-border-subtle"
+											class="flex items-center justify-between bg-zinc-700 dark:bg-surface text-zinc-200 dark:text-normal-fg gap-4 px-3 py-2 border-e-[0.07rem] border-border-subtle"
 										>
 											<span class="inline-block w-max max-w-[24ch] font-semibold">
 												{fieldDef.label}
