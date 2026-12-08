@@ -33,7 +33,7 @@ export default function VirtualList<T>(props: ResultTableContentsProps<T>) {
 			const total = props.items.length;
 
 			const rowsPerViewport = Math.ceil(vh / rH);
-			const overscan = Math.max(rowsPerViewport * 2, 25);
+			const overscan = Math.max(rowsPerViewport, 10);
 
 			const startIndex = Math.floor(y / rH);
 			const endIndex = Math.ceil((y + vh) / rH);
