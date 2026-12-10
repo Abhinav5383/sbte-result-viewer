@@ -18,6 +18,16 @@ export function ToolsPage() {
 			path: paths.tools["csv-export"](),
 			desc: "Export results to CSV format for further analysis or record-keeping.",
 		},
+		{
+			name: "Previous Year Questions",
+			path: paths.tools.pyq(),
+			desc: "Browse and download previous year question papers by branch, semester and exam year.",
+		},
+		{
+			name: "Curriculum",
+			path: paths.tools.curriculum(),
+			desc: "Find the syllabus PDF for any branch, semester and subject code.",
+		},
 	];
 
 	return (
