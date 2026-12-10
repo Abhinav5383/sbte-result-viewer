@@ -2,6 +2,7 @@ import { createMemo, createSignal, Errored, For, Loading, Show } from "solid-js"
 import ChevronDown from "~/components/icons/chevron-down";
 import { FileTextIcon } from "~/components/icons/lucide";
 import { PageMeta } from "~/components/misc/page-meta";
+import BouncingDotsLoader from "~/components/ui/loaders/bouncing-dots";
 import { Select } from "~/components/ui/select";
 import { PYQ_DATA_FILE } from "~/pages/tools/static-data";
 import { paths } from "~/routes";
@@ -50,7 +51,7 @@ export default function PyqPage() {
 			</div>
 
 			<Errored fallback={<Message text="Failed to load data. Please try again later." />}>
-				<Loading fallback={<Message text="Loading..." />}>
+				<Loading fallback={<LoadingIndicator />}>
 					<div class="max-w-md">
 						<label for="pyq-branch">Branch</label>
 						<Select
@@ -109,7 +110,7 @@ function SemesterList(props: { semesters: SemesterPapers[] }) {
 		<div class="grid gap-y-6">
 			<For each={props.semesters}>
 				{(sem) => (
-					<div class="grid gap-x-4 gap-y-1 grid-cols-1 min-[48rem]:grid-cols-[6.5rem_1fr]">
+					<div class="grid gap-x-4 gap-y-1 grid-cols-1 md:grid-cols-[6.5rem_1fr]">
 						<h4 class="text-sm font-medium text-dim-fg pbs-2">
 							Semester {sem.semester}
 						</h4>
@@ -139,6 +140,15 @@ function PaperLink(props: { paper: Paper }) {
 				<span class="font-medium tabular-nums">{props.paper.subject_code}</span>
 			</a>
 		</li>
+	);
+}
+
+function LoadingIndicator() {
+	return (
+		<div class="flex flex-col items-center justify-center gap-4 py-20 text-dim-fg">
+			<BouncingDotsLoader class="w-24 text-accent-fg" />
+			<span class="text-sm font-semibold italic">Loading papers...</span>
+		</div>
 	);
 }
 

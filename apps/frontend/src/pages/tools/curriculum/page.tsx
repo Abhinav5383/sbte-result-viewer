@@ -1,6 +1,7 @@
 import { createMemo, Errored, For, Loading } from "solid-js";
 import { ChevronRightIcon } from "~/components/icons/chevron-right";
 import { PageMeta } from "~/components/misc/page-meta";
+import BouncingDotsLoader from "~/components/ui/loaders/bouncing-dots";
 import {
 	CURRICULUM_DATA_FILE,
 	type CurriculumBranch,
@@ -32,7 +33,7 @@ export default function CurriculumPage() {
 			</div>
 
 			<Errored fallback={<Message text="Failed to load data. Please try again later." />}>
-				<Loading fallback={<Message text="Loading..." />}>
+				<Loading fallback={<LoadingIndicator />}>
 					<div class="grid">
 						<For each={sessions()}>
 							{(session, i) => <SessionSection session={session} open={i() === 0} />}
@@ -56,9 +57,9 @@ function SessionSection(props: { session: CurriculumSession; open: boolean }) {
 				</span>
 			</summary>
 
-			<div class="grid grid-cols-[max-content_minmax(0,1fr)] min-[48rem]:grid-cols-[max-content_max-content_1fr] gap-x-5">
-				<div class="hidden min-[48rem]:grid col-span-full grid-cols-subgrid py-2 text-sm font-medium text-dim-fg border-b border-border">
-					<span>Code</span>
+			<div class="grid grid-cols-[max-content_minmax(0,1fr)] md:grid-cols-[max-content_2fr_3fr] gap-x-5 md:gap-x-12">
+				<div class="hidden md:grid col-span-full grid-cols-subgrid py-2 text-sm font-medium text-dim-fg border-b border-border">
+					<span class="ps-6">Code</span>
 					<span>Branch</span>
 					<span>Semesters</span>
 				</div>
@@ -72,11 +73,13 @@ function SessionSection(props: { session: CurriculumSession; open: boolean }) {
 
 function BranchRow(props: { branch: CurriculumBranch }) {
 	return (
-		<div class="grid col-span-full grid-cols-subgrid gap-y-2 items-center py-3 min-[48rem]:py-2 border-b border-border-subtle last:border-b-0">
-			<span class="font-semibold tabular-nums text-accent-fg">{props.branch.code}</span>
+		<div class="grid col-span-full grid-cols-subgrid gap-y-2 items-center py-3 md:py-2 border-b border-border-subtle last:border-b-0">
+			<span class="font-semibold tabular-nums text-accent-fg ps-2 md:ps-6">
+				{props.branch.code}
+			</span>
 			<span class="text-normal-fg">{props.branch.name}</span>
 
-			<ul class="col-start-2 min-[48rem]:col-start-auto flex flex-wrap gap-1.5">
+			<ul class="col-start-2 md:col-start-auto flex flex-wrap gap-1.5">
 				<For each={props.branch.semesters}>
 					{(sem) => (
 						<li>
@@ -84,7 +87,7 @@ function BranchRow(props: { branch: CurriculumBranch }) {
 								href={sem.url}
 								target="_blank"
 								rel="noopener noreferrer"
-								class="no-underline grid place-content-center h-9 min-[48rem]:h-8 w-16 rounded-md border border-border-subtle text-sm font-medium text-accent-fg hover:bg-accent-bg hover:text-accent-bg-text hover:border-accent-bg"
+								class="no-underline grid place-content-center h-9 md:h-8 w-16 rounded-md border border-border-subtle text-sm font-medium text-accent-fg hover:bg-accent-bg hover:text-accent-bg-text hover:border-accent-bg"
 							>
 								Sem {sem.number}
 							</a>
@@ -92,6 +95,15 @@ function BranchRow(props: { branch: CurriculumBranch }) {
 					)}
 				</For>
 			</ul>
+		</div>
+	);
+}
+
+function LoadingIndicator() {
+	return (
+		<div class="flex flex-col items-center justify-center gap-4 py-20 text-dim-fg">
+			<BouncingDotsLoader class="w-24 text-accent-fg" />
+			<span class="text-sm font-semibold italic">Loading curriculum...</span>
 		</div>
 	);
 }
