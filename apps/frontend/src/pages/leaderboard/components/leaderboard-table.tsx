@@ -235,7 +235,12 @@ export function LeaderboardTable(props: LeaderboardTableProps) {
 				</Show>
 			</Show>
 
-			<DetailsDialog open={dialogOpen()} onClose={closeDialog} roll={selectedStudentId()} />
+			<DetailsDialog
+				open={dialogOpen()}
+				onClose={closeDialog}
+				roll={selectedStudentId()}
+				setRoll={setSelectedStudentId}
+			/>
 		</div>
 	);
 }

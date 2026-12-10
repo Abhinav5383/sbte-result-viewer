@@ -1,4 +1,4 @@
-import type { ResultListData, ResultRow } from "@app/shared/dto";
+import type { TResultListData, TResultRow } from "@app/shared/dto";
 import { type ResultQuery, SortBy, SortDirection } from "@app/shared/schemas";
 import { sql } from "kysely";
 import { db } from "~/db/index";
@@ -14,7 +14,7 @@ import { formatSearchQuery } from "../utils/search-query";
 export async function listResultsHandler(
 	query: ResultQuery,
 	dataVersion: number,
-): Promise<HandlerResult<ResultListData>> {
+): Promise<HandlerResult<TResultListData>> {
 	let cursor = null;
 	if (query.cursor) {
 		cursor = decodeCursor(query.cursor);
@@ -149,7 +149,7 @@ export async function listResultsHandler(
 		nextCursor = encodeCursor(sortVal, lastRow.roll, dataVersion);
 	}
 
-	const results: ResultRow[] = pageRows.map((r) => ({
+	const results: TResultRow[] = pageRows.map((r) => ({
 		roll: r.roll,
 		name: r.name,
 		semester: r.semester,

@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-const positiveInt = z.coerce.number().int().positive();
-
 export const numberArrayParam = z
 	.union([z.string(), z.array(z.string()), z.number(), z.array(z.number())])
 	.optional()
@@ -88,15 +86,6 @@ export const LeaderboardQuerySchema = z.object({
 });
 
 export type LeaderboardQuery = z.infer<typeof LeaderboardQuerySchema>;
-
-export const StudentsQuerySchema = z.object({
-	college: positiveInt.optional(),
-	branch: positiveInt.optional(),
-	session: z.string().max(4).optional(),
-	q: z.string().min(2).max(100).optional(),
-});
-
-export type StudentsQuery = z.infer<typeof StudentsQuerySchema>;
 
 export enum ExportField {
 	ROLL = "roll",

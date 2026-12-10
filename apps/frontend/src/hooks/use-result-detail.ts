@@ -1,81 +1,41 @@
-import type { ResultDetailData } from "@app/shared/dto";
-import { type Accessor, createEffect, createSignal, onCleanup } from "solid-js";
-import { fetchResultDetail } from "~/lib/api/results";
+import type { TStudentDetailResponse } from "@app/shared/dto";
+import { getRegNoFromRoll } from "@app/shared/utils";
+import { type Accessor, createMemo, onCleanup, refresh } from "solid-js";
+import { fetchStudentDetail } from "~/lib/api/results";
 
-const detailCache = new Map<string, ResultDetailData>();
+const studentCache = new Map<string, TStudentDetailResponse>();
 
 export function useResultDetail(roll: Accessor<string | null | undefined>) {
-	const [data, setData] = createSignal<ResultDetailData | null>(null);
-	const [loading, setLoading] = createSignal(false);
-	const [error, setError] = createSignal<string | null>(null);
+	const regNo = createMemo(() => {
+		const _roll = roll();
+		return _roll ? getRegNoFromRoll(_roll) : null;
+	});
 
-	let abortCtrl: AbortController | null = null;
+	const student = createMemo(async () => {
+		const reg = regNo();
+		if (!reg) return null;
 
-	async function load(currentRoll: string | null | undefined) {
-		if (!currentRoll) {
-			if (abortCtrl) {
-				abortCtrl.abort();
-				abortCtrl = null;
-			}
-			setData(null);
-			setLoading(false);
-			setError(null);
-			return;
-		}
+		const cached = studentCache.get(reg);
+		if (cached) return cached;
 
-		const cached = detailCache.get(currentRoll);
-		if (cached) {
-			if (abortCtrl) {
-				abortCtrl.abort();
-				abortCtrl = null;
-			}
-			setData(cached);
-			setLoading(false);
-			setError(null);
-			return;
-		}
+		const ctrl = new AbortController();
+		onCleanup(() => ctrl.abort());
 
-		if (abortCtrl) {
-			abortCtrl.abort();
-		}
-		abortCtrl = new AbortController();
+		const detail = await fetchStudentDetail(reg, ctrl.signal);
+		studentCache.set(reg, detail);
+		return detail;
+	});
 
-		setData(null);
-		setLoading(true);
-		setError(null);
+	const activeResult = createMemo(() => {
+		const _roll = roll();
+		return student()?.results.find((r) => r.roll === _roll) ?? null;
+	});
 
-		try {
-			const detail = await fetchResultDetail(currentRoll, abortCtrl.signal);
-			detailCache.set(currentRoll, detail);
-			if (detail.student.reg_no) {
-				detailCache.set(detail.student.reg_no, detail);
-			}
-			for (const res of detail.results ?? []) {
-				detailCache.set(res.roll, detail);
-			}
-			setData(detail);
-		} catch (err: unknown) {
-			if (err instanceof Error && err.name === "AbortError") return;
-			setError(err instanceof Error ? err.message : "Failed to load result");
-		} finally {
-			setLoading(false);
-		}
+	function refetch() {
+		const reg = regNo();
+		if (reg) studentCache.delete(reg);
+		refresh(student);
 	}
 
-	createEffect(roll, (currRoll) => {
-		load(currRoll);
-	});
-
-	onCleanup(() => {
-		if (abortCtrl) {
-			abortCtrl.abort();
-		}
-	});
-
-	return {
-		data,
-		loading,
-		error,
-		refetch: () => load(roll()),
-	};
+	return { regNo, student, activeResult, refetch };
 }

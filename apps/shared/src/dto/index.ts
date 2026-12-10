@@ -1,6 +1,6 @@
 export type ApiResponse<T> = { success: false; error: string } | { success: true; data: T };
 
-export type SubjectDetail = {
+export type TSubject = {
 	name: string;
 	type: number; // 1=theory 2=practical 3=term work
 	credits: number | null;
@@ -18,26 +18,15 @@ export type SubjectDetail = {
 	grade: string;
 };
 
-export type SemesterSummary = {
-	roll: string;
-	semester: number;
-	total_obtained: number;
-	total_max: number;
-	sgpa_x100: number;
-	cgpa_x100: number | null;
-	remark: string;
-};
-
-export type StudentInfo = {
+export type TStudent = {
 	reg_no: string;
 	name: string;
 	college_code: number;
 	branch_code: number;
 	session: string;
-	results: SemesterSummary[];
 };
 
-export type ResultRow = {
+export type TResultRow = {
 	roll: string;
 	name: string;
 	semester: number;
@@ -52,16 +41,16 @@ export type ResultRow = {
 	remark: string;
 };
 
-export type ResultListData = {
-	results: ResultRow[];
+export type TResultListData = {
+	results: TResultRow[];
 	total?: number;
 	next_cursor?: string;
 	data_version: number;
 };
 
-export type ResultListResponse = ApiResponse<ResultListData>;
+export type TResultListResponse = ApiResponse<TResultListData>;
 
-export type ResultDetail = {
+export type TResultDetail = {
 	roll: string;
 	name: string;
 	semester: number;
@@ -74,16 +63,20 @@ export type ResultDetail = {
 	sgpa_x100: number;
 	cgpa_x100: number | null;
 	remark: string;
-	subjects: SubjectDetail[];
+	subjects: TSubject[];
 };
 
-export type ResultDetailData = {
-	result: ResultDetail;
-	student: StudentInfo;
-	results: ResultDetail[];
+export type TStudentDetailResponse = {
+	student: TStudent;
+	results: TResultDetail[];
 };
 
-export type ResultDetailResponse = ApiResponse<ResultDetailData>;
+export type TResultDetailResponse = {
+	student: TStudent;
+	result: TResultDetail;
+};
+
+// -------
 
 export enum CollegeType {
 	GOVT = "govt",

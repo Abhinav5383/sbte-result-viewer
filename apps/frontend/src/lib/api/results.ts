@@ -1,4 +1,9 @@
-import type { LeaderboardData, MetaData, ResultDetailData, ResultListData } from "@app/shared/dto";
+import type {
+	LeaderboardData,
+	MetaData,
+	TResultListData,
+	TStudentDetailResponse,
+} from "@app/shared/dto";
 import type { ExportQuery, LeaderboardQuery, ResultQuery } from "@app/shared/schemas";
 import { buildApiUrl, request } from "./client";
 
@@ -9,8 +14,8 @@ export function fetchMeta(signal?: AbortSignal): Promise<MetaData> {
 export function fetchResults(
 	query: Partial<ResultQuery>,
 	signal?: AbortSignal,
-): Promise<ResultListData> {
-	return request<ResultListData>("/results", {
+): Promise<TResultListData> {
+	return request<TResultListData>("/results", {
 		query: query as Record<
 			string,
 			string | number | boolean | (string | number)[] | undefined | null
@@ -19,8 +24,11 @@ export function fetchResults(
 	});
 }
 
-export function fetchResultDetail(roll: string, signal?: AbortSignal): Promise<ResultDetailData> {
-	return request<ResultDetailData>(`/results/${encodeURIComponent(roll)}`, {
+export function fetchStudentDetail(
+	regNo: string,
+	signal?: AbortSignal,
+): Promise<TStudentDetailResponse> {
+	return request<TStudentDetailResponse>(`/students/${encodeURIComponent(regNo)}`, {
 		signal,
 	});
 }

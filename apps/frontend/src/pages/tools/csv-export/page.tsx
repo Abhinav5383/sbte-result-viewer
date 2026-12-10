@@ -1,7 +1,7 @@
 /** biome-ignore-all lint/a11y/useFocusableInteractive: f a11y */
 /** biome-ignore-all lint/a11y/useSemanticElements: f a11y */
 
-import type { ResultRow } from "@app/shared/dto";
+import type { TResultRow } from "@app/shared/dto";
 import { ExportField } from "@app/shared/schemas";
 import { useSearchParams } from "@solidjs/router";
 import { For, onSettled, Show } from "solid-js";
@@ -55,7 +55,7 @@ function getValidCsvKeys(keys: string[]): ExportField[] {
 }
 
 function extractField(
-	row: ResultRow,
+	row: TResultRow,
 	field: ExportField,
 	meta: ReturnType<typeof useMeta>,
 ): string {
@@ -215,7 +215,7 @@ export default function CsvExportPage() {
 }
 
 interface PreviewCsvProps {
-	results: ResultRow[];
+	results: TResultRow[];
 	loading: boolean;
 	error: string | null;
 	selectedFields: ExportField[];

@@ -1,41 +1,18 @@
-import type {
-	ResultDetail,
-	ResultDetailData,
-	SemesterSummary,
-	StudentInfo,
-	SubjectDetail,
-} from "@app/shared/dto";
+import type { TResultDetail, TStudent, TStudentDetailResponse, TSubject } from "@app/shared/dto";
 import { db } from "~/db/index";
 import { type HandlerResult, notFoundResponseData, okResponseData } from "~/utils/http";
 
-export async function getResultDetailHandler(
-	roll: string,
-): Promise<HandlerResult<ResultDetailData>> {
-	const initialRow = await db
-		.selectFrom("result")
-		.select(["id", "student_id", "roll", "semester"])
-		.where((eb) =>
-			eb.or([
-				eb("result.roll", "=", roll),
-				eb(
-					"result.student_id",
-					"=",
-					eb.selectFrom("student").select("id").where("reg_no", "=", roll).limit(1),
-				),
-			]),
-		)
-		.orderBy("result.semester", "desc")
-		.executeTakeFirst();
-
-	if (!initialRow) {
-		return notFoundResponseData(`No result found for roll: ${roll}`);
-	}
-
+export async function getStudentDetailHandler(
+	regNo: string,
+): Promise<HandlerResult<TStudentDetailResponse>> {
 	const studentRow = await db
 		.selectFrom("student")
 		.select(["id", "reg_no", "name", "college_code", "branch_code", "session"])
-		.where("student.id", "=", initialRow.student_id)
-		.executeTakeFirstOrThrow();
+		.where("reg_no", "=", regNo)
+		.executeTakeFirst();
+	if (!studentRow) {
+		return notFoundResponseData(`No student found with registration no: ${regNo}`);
+	}
 
 	const resultRows = await db
 		.selectFrom("result")
@@ -55,7 +32,7 @@ export async function getResultDetailHandler(
 			"result.cgpa_x100",
 			"remark.text as remark",
 		])
-		.where("result.student_id", "=", initialRow.student_id)
+		.where("result.student_id", "=", studentRow.id)
 		.orderBy("result.semester", "asc")
 		.execute();
 
@@ -85,7 +62,7 @@ export async function getResultDetailHandler(
 					.execute()
 			: [];
 
-	const subjectsByResultId = new Map<number, SubjectDetail[]>();
+	const subjectsByResultId = new Map<number, TSubject[]>();
 	for (const s of subjectRows) {
 		let list = subjectsByResultId.get(s.result_id);
 		if (!list) {
@@ -111,7 +88,7 @@ export async function getResultDetailHandler(
 		});
 	}
 
-	const allResults: ResultDetail[] = resultRows.map((r) => ({
+	const allResults: TResultDetail[] = resultRows.map((r) => ({
 		roll: r.roll,
 		name: r.name,
 		semester: r.semester,
@@ -127,33 +104,15 @@ export async function getResultDetailHandler(
 		subjects: subjectsByResultId.get(r.id) ?? [],
 	}));
 
-	const primaryResult =
-		allResults.find((r) => r.roll === roll) ??
-		allResults.find((r) => r.roll === initialRow.roll) ??
-		allResults[allResults.length - 1] ??
-		allResults[0];
-
-	const semesterSummaries: SemesterSummary[] = allResults.map((r) => ({
-		roll: r.roll,
-		semester: r.semester,
-		total_obtained: r.total_obtained,
-		total_max: r.total_max,
-		sgpa_x100: r.sgpa_x100,
-		cgpa_x100: r.cgpa_x100,
-		remark: r.remark,
-	}));
-
-	const student: StudentInfo = {
+	const student: TStudent = {
 		reg_no: studentRow.reg_no,
 		name: studentRow.name,
 		college_code: studentRow.college_code,
 		branch_code: studentRow.branch_code,
 		session: studentRow.session,
-		results: semesterSummaries,
 	};
 
 	return okResponseData({
-		result: primaryResult,
 		student,
 		results: allResults,
 	});

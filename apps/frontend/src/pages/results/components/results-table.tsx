@@ -1,4 +1,4 @@
-import type { ResultRow } from "@app/shared/dto";
+import type { TResultRow } from "@app/shared/dto";
 import { useSearchParams } from "@solidjs/router";
 import { type Accessor, For, Show } from "solid-js";
 import { ChevronRightIcon } from "~/components/icons/chevron-right";
@@ -18,7 +18,7 @@ import { marksClass, sgpaClass } from "~/lib/grade-utils";
 import { DetailsDialog } from "./details-dialog";
 
 interface ResultsListTableProps {
-	results: ResultRow[];
+	results: TResultRow[];
 	total: number | undefined;
 	totalItems?: number;
 	loading: boolean;
@@ -200,7 +200,12 @@ export function ResultsListTable(props: ResultsListTableProps) {
 				</Show>
 			</Show>
 
-			<DetailsDialog open={dialogOpen()} onClose={closeDialog} roll={selectedRoll()} />
+			<DetailsDialog
+				open={dialogOpen()}
+				onClose={closeDialog}
+				roll={selectedRoll()}
+				setRoll={setSelectedRoll}
+			/>
 		</div>
 	);
 }
@@ -261,7 +266,7 @@ export function SortableHeaderItem(props: SortableHeaderItemProps) {
 }
 
 interface ResultTableContentsProps {
-	results: ResultRow[];
+	results: TResultRow[];
 	onSelect: (roll: string) => void;
 	showCollege: boolean;
 	loadMore: () => void;
@@ -298,7 +303,7 @@ function ResultTableContents(props: ResultTableContentsProps) {
 }
 
 interface ResultRowProps {
-	item: ResultRow;
+	item: TResultRow;
 	index: number;
 	onSelect: () => void;
 	showCollege: boolean;

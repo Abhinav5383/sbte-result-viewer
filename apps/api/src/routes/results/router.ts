@@ -1,21 +1,16 @@
 import { API_REVISION } from "@app/shared/consts";
-import {
-	ExportQuerySchema,
-	LeaderboardQuerySchema,
-	ResultQuerySchema,
-	StudentsQuerySchema,
-} from "@app/shared/schemas";
+import { ExportQuerySchema, LeaderboardQuerySchema, ResultQuerySchema } from "@app/shared/schemas";
 import { Hono } from "hono";
 import { z } from "zod";
 import { getDataVersion } from "~/lib/data-version";
 import { CACHE_CONTROL, invalidRequestResponse } from "~/utils/http";
 import { respondJson } from "~/utils/jsonRes";
-import { getResultDetailHandler } from "./handlers/detail";
 import { createExportCsvStream } from "./handlers/export-csv";
 import { getLeaderboardHandler } from "./handlers/leaderboard";
 import { listResultsHandler } from "./handlers/list";
 import { getMetaHandler } from "./handlers/meta";
-import { getStudentsHandler } from "./handlers/students";
+import { getResultDetailHandler } from "./handlers/result-detail";
+import { getStudentDetailHandler } from "./handlers/student";
 
 export const resultsRouter = new Hono();
 
@@ -77,15 +72,15 @@ resultsRouter.get("/leaderboard", async (c) => {
 	return respondJson(c, res);
 });
 
-resultsRouter.get("/students", async (c) => {
-	const parseResult = StudentsQuerySchema.safeParse(c.req.query());
+resultsRouter.get("/students/:regNo", async (c) => {
+	const parseResult = RollParamSchema.safeParse(c.req.param("regNo"));
 	if (!parseResult.success) {
-		return invalidRequestResponse(c, parseResult.error.issues[0]?.message);
+		return invalidRequestResponse(c, "Invalid roll number format");
 	}
 
-	const res = await getStudentsHandler(parseResult.data);
+	const res = await getStudentDetailHandler(parseResult.data);
 	if (res.status === 200) {
-		c.header("Cache-Control", CACHE_CONTROL.SHORT);
+		c.header("Cache-Control", CACHE_CONTROL.LONG);
 	}
 	return respondJson(c, res);
 });
