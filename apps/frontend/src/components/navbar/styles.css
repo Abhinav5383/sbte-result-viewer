@@ -71,7 +71,6 @@
 }
 
 .dark .page-header {
-	background-image: none;
-	background-color: var(--color-surface);
+	background-image: linear-gradient(90deg, oklch(22% 0.03 215), oklch(27% 0.045 195));
 	border-block-end: 0.07rem solid var(--color-border-subtle);
 }

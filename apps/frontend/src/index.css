@@ -59,24 +59,24 @@
 .dark {
 	color-scheme: dark;
 
-	--bg-app: oklch(18.5% 0.007 220);
-	--bg-surface: oklch(23% 0.007 220);
-	--bg-subtle: oklch(21% 0.007 220);
-	--bg-hover: oklch(28% 0.007 220);
-	--bg-control: oklch(21% 0.007 220);
+	--bg-app: oklch(17% 0.008 232);
+	--bg-surface: oklch(22% 0.009 230);
+	--bg-subtle: oklch(20% 0.008 231);
+	--bg-hover: oklch(28% 0.0115 228);
+	--bg-control: oklch(20% 0.008 231);
 
-	--fg-bright: oklch(97% 0.004 205);
-	--fg-normal: oklch(86% 0.006 205);
-	--fg-dim: oklch(72% 0.01 205);
-	--fg-muted: oklch(60% 0.01 205);
+	--fg-bright: oklch(97% 0.0033 220);
+	--fg-normal: oklch(88% 0.0057 220);
+	--fg-dim: oklch(74% 0.009 220);
+	--fg-muted: oklch(62% 0.009 220);
 
-	--border-subtle: oklch(26% 0.007 220);
-	--border-default: oklch(33% 0.007 220);
+	--border-subtle: oklch(29% 0.01 228);
+	--border-default: oklch(38% 0.013 225);
 
-	--accent-fg: oklch(79% 0.11 195);
-	--accent-fg-light: oklch(84% 0.1 195);
-	--accent-fg-dark: oklch(70% 0.11 195);
-	--accent-bg: oklch(34% 0.06 195);
+	--accent-fg: oklch(80% 0.12 192);
+	--accent-fg-light: oklch(85% 0.1 192);
+	--accent-fg-dark: oklch(72% 0.12 192);
+	--accent-bg: oklch(40% 0.07 195);
 	--accent-bg-text: oklch(98% 0.005 200);
 
 	--class-excellent: var(--accent-fg);
