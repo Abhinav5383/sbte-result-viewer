@@ -15,4 +15,10 @@
 	<url>
 		<loc>https://sbte-results.kabhinav.dev/tools/csv-export</loc>
 	</url>
+	<url>
+		<loc>https://sbte-results.kabhinav.dev/tools/pyq</loc>
+	</url>
+	<url>
+		<loc>https://sbte-results.kabhinav.dev/tools/curriculum</loc>
+	</url>
 </urlset>
