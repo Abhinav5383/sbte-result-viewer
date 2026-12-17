@@ -31,7 +31,7 @@ export function getExamPreset(date: Date = new Date()): ExamConfig {
 		};
 	}
 
-	const examYear = month <= 4 ? year - 1 : year;
+	const examYear = month >= 11 ? year : year - 1;
 	return {
 		name: `December ${examYear} Exam (Odd Semesters: 1st, 3rd, 5th)`,
 		semesters: [

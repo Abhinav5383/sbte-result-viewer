@@ -5,6 +5,7 @@ import { CURRENT_EXAM_CONFIG, type ExamConfig } from "./exam";
 const SPECIAL_ROLLS = [
 	...numRange(301, 310), // Extra spots
 	...numRange(351, 360),
+	...numRange(401, 410), // ITI
 	...numRange(601, 610), // Lateral entry students
 ];
 
