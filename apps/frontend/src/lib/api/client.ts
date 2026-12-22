@@ -32,7 +32,7 @@ export async function request<T>(
 	appendSortedSearchParams(url.searchParams, options?.query);
 	url.searchParams.set("_v", String(API_REVISION));
 
-	const res = await fetch(url.toString(), {
+	const res = await fetch(url, {
 		headers: {
 			Accept: "application/json",
 			...options?.headers,
@@ -78,18 +78,14 @@ export type QueryParams = Record<
 function appendSortedSearchParams(searchParams: URLSearchParams, query?: QueryParams) {
 	if (!query) return;
 
-	const sortedKeys = Object.keys(query).sort();
-	for (const key of sortedKeys) {
-		const value = query[key];
-		if (value !== undefined && value !== null && value !== "") {
-			if (Array.isArray(value)) {
-				if (value.length > 0) {
-					const sortedArr = [...value].sort((a, b) => String(a).localeCompare(String(b)));
-					searchParams.set(key, sortedArr.join(","));
-				}
-			} else {
-				searchParams.set(key, String(value));
-			}
+	for (const [key, value] of Object.entries(query)) {
+		if (value === undefined || value === null || value === "") continue;
+
+		if (Array.isArray(value)) {
+			const sortedArr = [...value].sort((a, b) => String(a).localeCompare(String(b)));
+			for (const v of sortedArr) searchParams.append(key, String(v));
+		} else {
+			searchParams.set(key, String(value));
 		}
 	}
 

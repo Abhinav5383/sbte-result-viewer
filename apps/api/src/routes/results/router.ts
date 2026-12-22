@@ -11,6 +11,7 @@ import { listResultsHandler } from "./handlers/list";
 import { getMetaHandler } from "./handlers/meta";
 import { getResultDetailHandler } from "./handlers/result-detail";
 import { getStudentDetailHandler } from "./handlers/student";
+import { getReqQueries } from "./utils/query-params";
 
 export const resultsRouter = new Hono();
 
@@ -30,7 +31,7 @@ resultsRouter.get("/meta", async (c) => {
 });
 
 resultsRouter.get("/results", async (c) => {
-	const parseResult = ResultQuerySchema.safeParse(c.req.query());
+	const parseResult = ResultQuerySchema.safeParse(getReqQueries(c.req));
 	if (!parseResult.success) {
 		return invalidRequestResponse(c, parseResult.error.issues[0]?.message);
 	}
@@ -59,7 +60,7 @@ resultsRouter.get("/results/:roll", async (c) => {
 });
 
 resultsRouter.get("/leaderboard", async (c) => {
-	const parseResult = LeaderboardQuerySchema.safeParse(c.req.query());
+	const parseResult = LeaderboardQuerySchema.safeParse(getReqQueries(c.req));
 	if (!parseResult.success) {
 		return invalidRequestResponse(c, parseResult.error.issues[0]?.message);
 	}
@@ -86,7 +87,7 @@ resultsRouter.get("/students/:regNo", async (c) => {
 });
 
 resultsRouter.get("/export.csv", async (c) => {
-	const parseResult = ExportQuerySchema.safeParse(c.req.query());
+	const parseResult = ExportQuerySchema.safeParse(getReqQueries(c.req));
 	if (!parseResult.success) {
 		return invalidRequestResponse(c, parseResult.error.issues[0]?.message);
 	}

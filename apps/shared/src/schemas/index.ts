@@ -5,22 +5,11 @@ export const numberArrayParam = z
 	.optional()
 	.transform((val) => {
 		if (val === undefined || val === null || val === "") return undefined;
-		const raw = Array.isArray(val) ? val : String(val).split(",");
-		const nums = raw
-			.map((n) => Number.parseInt(String(n).trim(), 10))
-			.filter((n) => !Number.isNaN(n) && n > 0);
-		return nums.length > 0 ? nums : undefined;
-	});
 
-export const semesterArrayParam = z
-	.union([z.string(), z.array(z.string()), z.number(), z.array(z.number())])
-	.optional()
-	.transform((val) => {
-		if (val === undefined || val === null || val === "") return undefined;
-		const raw = Array.isArray(val) ? val : String(val).split(",");
+		const raw = Array.isArray(val) ? val : [val];
 		const nums = raw
 			.map((n) => Number.parseInt(String(n).trim(), 10))
-			.filter((n) => !Number.isNaN(n) && n >= 1 && n <= 6);
+			.filter((n) => !Number.isNaN(n));
 		return nums.length > 0 ? nums : undefined;
 	});
 
@@ -29,7 +18,8 @@ export const stringArrayParam = z
 	.optional()
 	.transform((val) => {
 		if (val === undefined || val === null || val === "") return undefined;
-		const raw = Array.isArray(val) ? val : String(val).split(",");
+
+		const raw = Array.isArray(val) ? val : [val];
 		const strs = raw.map((s) => s.trim()).filter(Boolean);
 		return strs.length > 0 ? strs : undefined;
 	});
@@ -63,7 +53,7 @@ export const SortDirectionSchema = z.enum(SortDirection);
 export const ResultQuerySchema = z.object({
 	college: numberArrayParam,
 	branch: numberArrayParam,
-	sem: semesterArrayParam,
+	sem: numberArrayParam,
 	session: stringArrayParam,
 	q: z.string().min(2).max(100).optional(),
 	by: SortBySchema.default(SortBy.MARKS),
@@ -77,7 +67,7 @@ export type ResultQuery = z.infer<typeof ResultQuerySchema>;
 export const LeaderboardQuerySchema = z.object({
 	college: numberArrayParam,
 	branch: numberArrayParam,
-	sem: semesterArrayParam,
+	sem: numberArrayParam,
 	session: stringArrayParam,
 	by: SortBySchema.default(SortBy.SGPA),
 	order: SortDirectionSchema.default(SortDirection.DESC),

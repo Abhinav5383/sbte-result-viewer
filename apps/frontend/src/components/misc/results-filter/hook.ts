@@ -1,4 +1,4 @@
-import { useSearchParams } from "@solidjs/router";
+import { type SearchParams, useSearchParams } from "@solidjs/router";
 import { createMemo } from "solid-js";
 import { useMeta } from "~/hooks/use-meta";
 import { type FilterControls, FilterParams, SortBy, SortDirection } from "./types";
@@ -18,37 +18,6 @@ const RESET_FILTERS_PAYLOAD = Object.fromEntries(
 		.filter((param) => !NON_FILTER_PARAMS.has(param))
 		.map((param) => [param, null]),
 );
-
-function parseArrayParam(val: unknown): string[] {
-	if (!val) return [];
-	if (Array.isArray(val)) {
-		return val
-			.flatMap((v) => (typeof v === "string" ? v.split(",") : String(v)))
-			.map((s) => s.trim())
-			.filter(Boolean);
-	}
-	if (typeof val === "string") {
-		return val
-			.split(",")
-			.map((s) => s.trim())
-			.filter(Boolean);
-	}
-	return [];
-}
-
-function arrayEquals<T>(a: readonly T[], b: readonly T[]): boolean {
-	return a.length === b.length && a.every((v, i) => v === b[i]);
-}
-
-function createArrayMemo<T>(fn: () => T[]) {
-	return createMemo(fn, { equals: arrayEquals });
-}
-
-function parseNumberArrayParam(val: unknown): number[] {
-	return parseArrayParam(val)
-		.map((v) => Number.parseInt(v, 10))
-		.filter((n) => !Number.isNaN(n));
-}
 
 export function useFilterControls(defaults?: UseFilterControlsOptions): FilterControls {
 	const defaultSortBy: SortBy = defaults?.sortBy ?? SortBy.MARKS;
@@ -207,4 +176,29 @@ export function useFilterControls(defaults?: UseFilterControlsOptions): FilterCo
 		clearFilters,
 		anyFilterActive,
 	};
+}
+
+function createArrayMemo<T>(fn: () => T[]) {
+	return createMemo(fn, { equals: arrayEquals });
+}
+
+function arrayEquals<T>(a: readonly T[], b: readonly T[]): boolean {
+	return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+function parseNumberArrayParam(val: SearchParams[string]): number[] {
+	return parseArrayParam(val)
+		.map((v) => Number.parseInt(v, 10))
+		.filter((n) => !Number.isNaN(n));
+}
+
+function parseArrayParam(val: SearchParams[string]): string[] {
+	if (!val) return [];
+	if (Array.isArray(val)) {
+		return val.map((s) => s.trim()).filter(Boolean);
+	}
+	if (typeof val === "string") {
+		return [val];
+	}
+	return [];
 }

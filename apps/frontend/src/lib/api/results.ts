@@ -15,47 +15,31 @@ export function fetchResults(
 	query: Partial<ResultQuery>,
 	signal?: AbortSignal,
 ): Promise<TResultListData> {
-	return request<TResultListData>("/results", {
-		query: query as Record<
-			string,
-			string | number | boolean | (string | number)[] | undefined | null
-		>,
-		signal,
-	});
+	return request<TResultListData>("/results", { query, signal });
 }
 
 export function fetchStudentDetail(
 	regNo: string,
 	signal?: AbortSignal,
 ): Promise<TStudentDetailResponse> {
-	return request<TStudentDetailResponse>(`/students/${encodeURIComponent(regNo)}`, {
-		signal,
-	});
+	return request<TStudentDetailResponse>(`/students/${encodeURIComponent(regNo)}`, { signal });
 }
 
 export function fetchLeaderboard(
 	query: Partial<LeaderboardQuery>,
 	signal?: AbortSignal,
 ): Promise<LeaderboardData> {
-	return request<LeaderboardData>("/leaderboard", {
-		query: query as Record<
-			string,
-			string | number | boolean | (string | number)[] | undefined | null
-		>,
-		signal,
-	});
+	return request<LeaderboardData>("/leaderboard", { query, signal });
 }
 
 export function getExportCsvUrl(query: Partial<ExportQuery>): string {
-	const queryParams: Record<
-		string,
-		string | number | boolean | (string | number)[] | undefined | null
-	> = {
+	const queryParams = {
 		college: query.college,
 		branch: query.branch,
 		sem: query.sem,
 		session: query.session,
 		q: query.q,
+		fields: "",
 	};
 
 	if (query.fields && query.fields.length > 0) {
